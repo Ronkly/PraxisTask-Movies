@@ -10,48 +10,76 @@
     <h4>Director</h4>
     <hr />
     <dl class="row">
-        <dt class = "col-sm-2">
+        <dt class="col-sm-2">
             @Html.DisplayNameFor(model => model.FirstName)
         </dt>
-        <dd class = "col-sm-10">
+        <dd class="col-sm-10">
             @Html.DisplayFor(model => model.FirstName)
         </dd>
     </dl>
-        <dt class = "col-sm-2">
+    @if (!string.IsNullOrEmpty(Model.MiddleName))
+    {
+        <dt class="col-sm-2">
             @Html.DisplayNameFor(model => model.MiddleName)
         </dt>
-        <dd class = "col-sm-10">
+        <dd class="col-sm-10">
             @Html.DisplayFor(model => model.MiddleName)
         </dd>
+    }
     </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.SecondName)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.SecondName)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Biography)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Biography)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Birthday)
-        </dt>
-        <dd class = "col-sm-10">
+<dt class="col-sm-2">
+    @Html.DisplayNameFor(model => model.SecondName)
+</dt>
+<dd class="col-sm-10">
+    @Html.DisplayFor(model => model.SecondName)
+</dd>
+</dl>
+<dt class="col-sm-2">
+    @Html.DisplayNameFor(model => model.Biography)
+</dt>
+<dd class="col-sm-10">
+    @if (!string.IsNullOrEmpty(Model.Biography))
+    {
+        @Html.DisplayFor(model => model.Biography)
+    }
+    else
+    {
+        <span>No biography available.</span>
+    }
+</dd>
+</dl>
+<dt class="col-sm-2">
+    @Html.DisplayNameFor(model => model.Birthday)
+</dt>
+<dd class="col-sm-10">
+    @if (Model.Birthday.HasValue)
+        {
             @Html.DisplayFor(model => model.Birthday)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Movies)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Movies)
-        </dd>
-    </dl>
+        }
+        else
+        {
+            <span>Birthday not specified.</span>
+        }
+    </dd>
+</dl>
+<dt class="col-sm-2">
+    @Html.DisplayNameFor(model => model.Movies)
+</dt>
+<dd class="col-sm-10">
+    @if (Model.Movies == null || !Model.Movies.Any())
+    {
+        <span>No movies found.</span>
+    }
+    else
+    {
+        @foreach (var movie in Model.Movies)
+        {
+            <a asp-controller="Movie" asp-action="Details" asp-route-id="@movie.Id">@movie.Title</a><br />
+        }
+
+    }
+</dd>
+</dl>
 </div>
 <div>
     <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |

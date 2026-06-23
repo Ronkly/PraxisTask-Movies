@@ -16,7 +16,7 @@ public class MovieController : Controller
     // GET: MOVIES
     public async Task<IActionResult> Index()    
     {
-        return View(await _context.Movie.ToListAsync());
+        return View(await _context.Movie.Include(m => m.Directors).Include(m => m.Genres).ToListAsync());
     }
 
     // GET: MOVIES/Details/5
@@ -28,13 +28,14 @@ public class MovieController : Controller
         }
 
         var movie = await _context.Movie
-            .FirstOrDefaultAsync(m => m.Id == id);
+    .Include(m => m.Directors)
+    .Include(m => m.Genres)
+    .FirstOrDefaultAsync(m => m.Id == id);
+
         if (movie == null)
         {
             return NotFound();
         }
-
-        //ViewBag.Directors = new MultiSelectList(_context.Director.ToList(), "Id", "SecondName", movie.Directors.Select(d => d.Id));
 
         return View(movie);
     }
@@ -42,7 +43,11 @@ public class MovieController : Controller
     // GET: MOVIES/Create
     public IActionResult Create()
     {
-        ViewBag.Directors = new MultiSelectList(_context.Director.ToList(), "Id", "SecondName");
+        var directorsList = _context.Director
+        .Select(d => new { d.Id, FullName = d.FirstName + " " + d.SecondName })
+        .ToList();
+
+        ViewBag.Directors = new MultiSelectList(directorsList, "Id", "FullName");
         ViewBag.Genres = new MultiSelectList(_context.Genre.ToList(), "Id", "Name");
         return View();
     }
@@ -70,7 +75,11 @@ public class MovieController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        ViewBag.Directors = new MultiSelectList(_context.Director.ToList(), "Id", "SecondName", selectedDirectors);
+        var directorsList = _context.Director
+        .Select(d => new { d.Id, FullName = d.FirstName + " " + d.SecondName })
+        .ToList();
+
+        ViewBag.Directors = new MultiSelectList(directorsList, "Id", "FullName", selectedDirectors);
         ViewBag.Genres = new MultiSelectList(_context.Genre.ToList(), "Id", "Name", selectedGenres);
         return View(movie);
     }
@@ -158,6 +167,8 @@ public class MovieController : Controller
         }
 
         var movie = await _context.Movie
+            .Include(m => m.Directors)
+            .Include(m => m.Genres)
             .FirstOrDefaultAsync(m => m.Id == id);
         if (movie == null)
         {

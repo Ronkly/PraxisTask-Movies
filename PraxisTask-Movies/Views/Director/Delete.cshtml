@@ -55,7 +55,18 @@
             @Html.DisplayNameFor(model => model.Movies)
         </dt>
         <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Movies)
+            @if (Model.Movies == null || !Model.Movies.Any())
+            {
+                <span>No movies found.</span>
+            }
+            else
+            {
+                @foreach (var movie in Model.Movies)
+                {
+                    <span>@movie.Title</span><br />
+                }
+
+            }
         </dd>
     </dl>
     <form asp-action="Delete">

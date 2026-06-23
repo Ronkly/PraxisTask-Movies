@@ -27,6 +27,7 @@ public class DirectorController : Controller
         }
 
         var director = await _context.Director
+            .Include(m => m.Movies)
             .FirstOrDefaultAsync(m => m.Id == id);
         if (director == null)
         {
@@ -118,6 +119,7 @@ public class DirectorController : Controller
         }
 
         var director = await _context.Director
+            .Include(m => m.Movies)
             .FirstOrDefaultAsync(m => m.Id == id);
         if (director == null)
         {
