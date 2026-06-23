@@ -34,6 +34,8 @@ public class MovieController : Controller
             return NotFound();
         }
 
+        //ViewBag.Directors = new MultiSelectList(_context.Director.ToList(), "Id", "SecondName", movie.Directors.Select(d => d.Id));
+
         return View(movie);
     }
 
