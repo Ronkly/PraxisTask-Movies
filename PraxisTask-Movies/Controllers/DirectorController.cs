@@ -1,151 +1,166 @@
-
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using PraxisTask_Movies.Interfaces;
 using PraxisTask_Movies.Models;
+using PraxisTask_Movies.Service;
 
-public class DirectorController : Controller
+namespace PraxisTask_Movies.Controllers
 {
-    private readonly AppDbContext _context;
 
-    public DirectorController(AppDbContext context)
+    public class DirectorController(IDirectorService _directorService) : Controller
     {
-        _context = context;
-    }
 
-    // GET: DIRECTORS
-    public async Task<IActionResult> Index()    
-    {
-        return View(await _context.Director.ToListAsync());
-    }
-
-    // GET: DIRECTORS/Details/5
-    public async Task<IActionResult> Details(int? id)
-    {
-        if (id == null)
+        // GET: DIRECTORS
+        public async Task<IActionResult> Index()
         {
-            return NotFound();
+            return View(await _directorService.GetAllAsync());
         }
 
-        var director = await _context.Director
-            .Include(m => m.Movies)
-            .FirstOrDefaultAsync(m => m.Id == id);
-        if (director == null)
+        // GET: DIRECTORS/Details/5
+        public async Task<IActionResult> Details(int? id)
         {
-            return NotFound();
-        }
-
-        return View(director);
-    }
-
-    // GET: DIRECTORS/Create
-    public IActionResult Create()
-    {
-        return View();
-    }
-
-    // POST: DIRECTORS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Id,FirstName,MiddleName,SecondName,Biography,Birthday,Movies")] Director director)
-    {
-        if (ModelState.IsValid)
-        {
-            _context.Add(director);
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
-        }
-        return View(director);
-    }
-
-    // GET: DIRECTORS/Edit/5
-    public async Task<IActionResult> Edit(int? id)
-    {
-        if (id == null)
-        {
-            return NotFound();
-        }
-
-        var director = await _context.Director.FindAsync(id);
-        if (director == null)
-        {
-            return NotFound();
-        }
-        return View(director);
-    }
-
-    // POST: DIRECTORS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("Id,FirstName,MiddleName,SecondName,Biography,Birthday,Movies")] Director director)
-    {
-        if (id != director.Id)
-        {
-            return NotFound();
-        }
-
-        if (ModelState.IsValid)
-        {
-            try
+            if (id == null)
             {
-                _context.Update(director);
-                await _context.SaveChangesAsync();
+                return NotFound();
             }
-            catch (DbUpdateConcurrencyException)
+
+            if (!await _directorService.ExistsAsync(id.Value))
             {
-                if (!DirectorExists(director.Id))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
+                return NotFound();
             }
-            return RedirectToAction(nameof(Index));
-        }
-        return View(director);
-    }
+            var director = await _directorService.GetByIdAsync(id);
+            if (director == null)
+            {
+                return NotFound();
+            }
 
-    // GET: DIRECTORS/Delete/5
-    public async Task<IActionResult> Delete(int? id)
-    {
-        if (id == null)
+            return View(director);
+        }
+
+        // GET: DIRECTORS/Create
+        public IActionResult Create()
         {
-            return NotFound();
+            return View();
         }
 
-        var director = await _context.Director
-            .Include(m => m.Movies)
-            .FirstOrDefaultAsync(m => m.Id == id);
-        if (director == null)
+        // POST: DIRECTORS/Create
+        // To protect from overposting attacks, enable the specific properties you want to bind to.
+        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create([Bind("Id,FirstName,MiddleName,SecondName,Biography,Birthday,Movies")] Director director)
         {
-            return NotFound();
+            if (ModelState.IsValid)
+            {
+                await _directorService.AddAsync(director);
+                return RedirectToAction(nameof(Index));
+            }
+            return View(director);
         }
 
-        return View(director);
-    }
-
-    // POST: DIRECTORS/Delete/5
-    [HttpPost, ActionName("Delete")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? id)
-    {
-        var director = await _context.Director.FindAsync(id);
-        if (director != null)
+        // GET: DIRECTORS/Edit/5
+        public async Task<IActionResult> Edit(int? id)
         {
-            _context.Director.Remove(director);
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            if (!await _directorService.ExistsAsync(id.Value))
+            {
+                return NotFound();
+            }
+            var director = await _directorService.GetByIdAsync(id);
+            if (director == null)
+            {
+                return NotFound();
+            }
+            return View(director);
         }
 
-        await _context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
-    }
+        // POST: DIRECTORS/Edit/5
+        // To protect from overposting attacks, enable the specific properties you want to bind to.
+        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int? id, [Bind("Id,FirstName,MiddleName,SecondName,Biography,Birthday,Movies")] Director director)
+        {
+            if (id != director.Id)
+            {
+                return NotFound();
+            }
 
-    private bool DirectorExists(int? id)
-    {
-        return _context.Director.Any(e => e.Id == id);
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    await _directorService.UpdateAsync(director);
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    if (!await DirectorExists(director.Id))
+                    {
+                        return NotFound();
+                    }
+                    else
+                    {
+                        throw;
+                    }
+                }
+                return RedirectToAction(nameof(Index));
+            }
+            return View(director);
+        }
+
+        // GET: DIRECTORS/Delete/5
+        public async Task<IActionResult> Delete(int? id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            if (!await _directorService.ExistsAsync(id.Value))
+            {
+                return NotFound();
+            }
+            var director = await _directorService.GetByIdAsync(id);
+            if (director == null)
+            {
+                return NotFound();
+            }
+
+            return View(director);
+        }
+
+        // POST: DIRECTORS/Delete/5
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int? id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+            if (await _directorService.ExistsAsync(id.Value) &&
+                await _directorService.DeleteAsync(id.Value))
+            {
+                return RedirectToAction(nameof(Index));
+            }
+            else
+            {
+                return NotFound();
+            }
+
+        }
+
+        private async Task<bool> DirectorExists(int? id)
+        {
+            if (id == null)
+            {
+                return false;
+            }
+            return await _directorService.ExistsAsync(id);
+        }
     }
 }
