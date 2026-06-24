@@ -19,7 +19,7 @@ namespace PraxisTask_Movies.Controllers
         // GET: MOVIES/Details/5
         public async Task<IActionResult> Details(int? id)
         {
-            if (id is not int movieId)
+            if (id == null)
             {
                 return NotFound();
             }
