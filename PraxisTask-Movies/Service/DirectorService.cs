@@ -49,5 +49,9 @@ namespace PraxisTask_Movies.Service
         {
             return await _context.Director.AnyAsync(e => e.Id == id);
         }
+        public async Task<IEnumerable<Director>> GetSelectedDirectorsByIdAsync(int[] selectedDirectors)
+        {
+            return await _context.Director.Where(d => selectedDirectors.Contains(d.Id)).ToListAsync();
+        }
     }
 }

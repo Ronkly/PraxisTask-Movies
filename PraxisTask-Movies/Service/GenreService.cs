@@ -4,22 +4,17 @@ using PraxisTask_Movies.Interfaces;
 
 namespace PraxisTask_Movies.Service
 {
-    public class GenreService : IGenreService
+    public class GenreService(AppDbContext _context) : IGenreService
     {
-        private readonly AppDbContext _context;
-
-        public GenreService(AppDbContext context)
-        {
-            _context = context;
-        }
 
         public async Task<IEnumerable<Genre>> GetAllAsync()
         {
             return await _context.Genre.Include(g => g.Movies).ToListAsync();
         }
 
-        public async Task<Genre> GetByIdAsync(int? id)
+        public async Task<Genre?> GetByIdAsync(int? id)
         {
+            if (id == null) return null;
             return await _context.Genre.Include(g => g.Movies).FirstOrDefaultAsync(g => g.Id == id);
         }
 
@@ -50,6 +45,10 @@ namespace PraxisTask_Movies.Service
         public async Task<bool> ExistsAsync(int id)
         {
             return await _context.Genre.AnyAsync(e => e.Id == id);
+        }
+        public async Task<IEnumerable<Genre>> GetSelectedGenresByIdAsync(int[] selectedGenres)
+        {
+            return await _context.Genre.Where(g => selectedGenres.Contains(g.Id)).ToListAsync();
         }
     }
 }

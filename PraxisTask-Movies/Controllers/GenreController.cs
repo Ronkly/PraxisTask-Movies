@@ -5,15 +5,8 @@ using PraxisTask_Movies.Interfaces;
 
 namespace PraxisTask_Movies.Controllers
 {
-    public class GenreController : Controller
+    public class GenreController(IGenreService _genreService) : Controller
     {
-        private readonly IGenreService _genreService;
-
-        public GenreController(IGenreService genreService)
-        {
-            _genreService = genreService;
-        }
-
         // GET: Genre
         public async Task<IActionResult> Index()
         {

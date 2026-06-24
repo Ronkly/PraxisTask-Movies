@@ -10,5 +10,6 @@ namespace PraxisTask_Movies.Interfaces
         Task<bool> UpdateAsync(Director director);
         Task<bool> DeleteAsync(int id);
         Task<bool> ExistsAsync(int? id);
+        Task<IEnumerable<Director>> GetSelectedDirectorsByIdAsync(int[] selectedDirectors);
     }
 }
