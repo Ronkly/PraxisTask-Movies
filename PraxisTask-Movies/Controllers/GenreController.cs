@@ -1,22 +1,23 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PraxisTask_Movies.Models;
+using PraxisTask_Movies.Services;
 
 namespace PraxisTask_Movies.Controllers
 {
     public class GenreController : Controller
     {
-        private readonly AppDbContext _context;
+        private readonly IGenreService _genreService;
 
-        public GenreController(AppDbContext context)
+        public GenreController(IGenreService genreService)
         {
-            _context = context;
+            _genreService = genreService;
         }
 
         // GET: Genre
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Genre.Include(m => m.Movies).ToListAsync());
+            return View(await _genreService.GetAllAsync());
         }
 
         // GET: Genre/Details/5
@@ -27,9 +28,7 @@ namespace PraxisTask_Movies.Controllers
                 return NotFound();
             }
 
-            var genre = await _context.Genre
-                .Include(g => g.Movies)
-                .FirstOrDefaultAsync(g => g.Id == id);
+            var genre = await _genreService.GetByIdAsync(id);
 
             if (genre == null)
             {
@@ -53,9 +52,7 @@ namespace PraxisTask_Movies.Controllers
         {
             if (ModelState.IsValid)
             {
-                _context.Genre.Add(genre);
-                await _context.SaveChangesAsync();
-
+                await _genreService.AddAsync(genre);
                 return RedirectToAction(nameof(Index));
             }
 
@@ -70,7 +67,7 @@ namespace PraxisTask_Movies.Controllers
                 return NotFound();
             }
 
-            var genre = await _context.Genre.FindAsync(id);
+            var genre = await _genreService.GetByIdAsync(id);
             if (genre == null)
             {
                 return NotFound();
@@ -92,12 +89,11 @@ namespace PraxisTask_Movies.Controllers
             {
                 try
                 {
-                    _context.Update(genre);
-                    await _context.SaveChangesAsync();
+                    await _genreService.UpdateAsync(genre);
                 }
                 catch (DbUpdateConcurrencyException)
                 {
-                    if (!GenreExists(genre.Id))
+                    if (!await GenreExists(genre.Id))
                     {
                         return NotFound();
                     }
@@ -119,9 +115,7 @@ namespace PraxisTask_Movies.Controllers
                 return NotFound();
             }
 
-            var genre = await _context.Genre
-                .Include(g => g.Movies)
-                .FirstOrDefaultAsync(g => g.Id == id);
+            var genre = await _genreService.GetByIdAsync(id);
 
             if (genre == null)
             {
@@ -134,21 +128,15 @@ namespace PraxisTask_Movies.Controllers
         // POST: Genre/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int? id)
+        public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var genre = await _context.Genre.FindAsync(id);
-            if (genre != null)
-            {
-                _context.Genre.Remove(genre);
-            }
-
-            await _context.SaveChangesAsync();
+            await _genreService.DeleteAsync(id);
             return RedirectToAction(nameof(Index));
         }
 
-        private bool GenreExists(int? id)
+        private async Task<bool> GenreExists(int id)
         {
-            return _context.Genre.Any(e => e.Id == id);
+            return await _genreService.ExistsAsync(id);
         }
     }
 }
