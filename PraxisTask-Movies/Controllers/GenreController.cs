@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PraxisTask_Movies.Models;
 using PraxisTask_Movies.Interfaces;
@@ -123,8 +123,12 @@ namespace PraxisTask_Movies.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            await _genreService.DeleteAsync(id);
-            return RedirectToAction(nameof(Index));
+            var result = await _genreService.DeleteAsync(id);
+            if (result.Success)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+            return NotFound();
         }
 
         private async Task<bool> GenreExists(int id)

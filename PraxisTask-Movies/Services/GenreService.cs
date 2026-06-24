@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using PraxisTask_Movies.Models;
 using PraxisTask_Movies.Interfaces;
 
@@ -18,28 +18,28 @@ namespace PraxisTask_Movies.Services
             return await _context.Genre.Include(g => g.Movies).FirstOrDefaultAsync(g => g.Id == id);
         }
 
-        public async Task<bool> AddAsync(Genre genre)
+        public async Task<ServiceResult> AddAsync(Genre genre)
         {
             _context.Genre.Add(genre);
             await _context.SaveChangesAsync();
-            return true;
+            return ServiceResult.Ok();
         }
 
-        public async Task<bool> UpdateAsync(Genre genre)
+        public async Task<ServiceResult> UpdateAsync(Genre genre)
         {
             _context.Update(genre);
             await _context.SaveChangesAsync();
-            return true;
+            return ServiceResult.Ok();
         }
 
-        public async Task<bool> DeleteAsync(int id)
+        public async Task<ServiceResult> DeleteAsync(int id)
         {
             var genre = await _context.Genre.FindAsync(id);
-            if (genre == null) return false;
+            if (genre == null) return ServiceResult.Error("Genre not found");
 
             _context.Genre.Remove(genre);
             await _context.SaveChangesAsync();
-            return true;
+            return ServiceResult.Ok();
         }
 
         public async Task<bool> ExistsAsync(int id)

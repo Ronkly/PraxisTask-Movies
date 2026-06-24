@@ -177,7 +177,8 @@ namespace PraxisTask_Movies.Controllers
                 return NotFound();
             }
 
-            if (await _movieService.DeleteAsync(movieId))
+            var result = await _movieService.DeleteAsync(movieId);
+            if (result.Success)
             {
                 return RedirectToAction(nameof(Index));
             }

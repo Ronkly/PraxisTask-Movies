@@ -1,4 +1,5 @@
-﻿using PraxisTask_Movies.Models;
+using PraxisTask_Movies.Models;
+using PraxisTask_Movies.Services;
 
 namespace PraxisTask_Movies.Interfaces
 {
@@ -6,9 +7,9 @@ namespace PraxisTask_Movies.Interfaces
     {
         Task<IEnumerable<Movie>> GetAllAsync();
         Task<Movie?> GetByIdAsync(int? id);
-        Task<bool> AddAsync(Movie movie);
-        Task<bool> UpdateAsync(Movie movie);
-        Task<bool> DeleteAsync(int id);
+        Task<ServiceResult> AddAsync(Movie movie);
+        Task<ServiceResult> UpdateAsync(Movie movie);
+        Task<ServiceResult> DeleteAsync(int id);
         Task<bool> ExistsAsync(int id);
     }
 }

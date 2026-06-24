@@ -128,15 +128,15 @@ namespace PraxisTask_Movies.Controllers
             {
                 return NotFound();
             }
-            if (await _directorService.ExistsAsync(id.Value) &&
-                await _directorService.DeleteAsync(id.Value))
+            if (await _directorService.ExistsAsync(id.Value))
             {
-                return RedirectToAction(nameof(Index));
+                var result = await _directorService.DeleteAsync(id.Value);
+                if (result.Success)
+                {
+                    return RedirectToAction(nameof(Index));
+                }
             }
-            else
-            {
-                return NotFound();
-            }
+            return NotFound();
 
         }
 
