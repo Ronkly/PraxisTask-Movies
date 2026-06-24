@@ -1,6 +1,6 @@
 ﻿using PraxisTask_Movies.Models;
 
-namespace PraxisTask_Movies.Services
+namespace PraxisTask_Movies.Interfaces
 {
     public interface IGenreService
     {

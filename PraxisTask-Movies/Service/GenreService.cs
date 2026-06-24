@@ -1,7 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PraxisTask_Movies.Models;
+using PraxisTask_Movies.Interfaces;
 
-namespace PraxisTask_Movies.Services
+namespace PraxisTask_Movies.Service
 {
     public class GenreService : IGenreService
     {
