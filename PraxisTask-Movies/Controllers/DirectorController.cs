@@ -23,11 +23,6 @@ namespace PraxisTask_Movies.Controllers
             {
                 return NotFound();
             }
-
-            if (!await _directorService.ExistsAsync(id.Value))
-            {
-                return NotFound();
-            }
             var director = await _directorService.GetByIdAsync(id);
             if (director == null)
             {
@@ -62,11 +57,6 @@ namespace PraxisTask_Movies.Controllers
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
-            {
-                return NotFound();
-            }
-
-            if (!await _directorService.ExistsAsync(id.Value))
             {
                 return NotFound();
             }
@@ -120,10 +110,6 @@ namespace PraxisTask_Movies.Controllers
                 return NotFound();
             }
 
-            if (!await _directorService.ExistsAsync(id.Value))
-            {
-                return NotFound();
-            }
             var director = await _directorService.GetByIdAsync(id);
             if (director == null)
             {

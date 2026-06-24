@@ -19,7 +19,7 @@ namespace PraxisTask_Movies.Controllers
         // GET: MOVIES/Details/5
         public async Task<IActionResult> Details(int? id)
         {
-            if (id is not int movieId || !await _movieService.ExistsAsync(movieId))
+            if (id is not int movieId)
             {
                 return NotFound();
             }
@@ -82,7 +82,7 @@ namespace PraxisTask_Movies.Controllers
         // GET: MOVIES/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id is not int movieId || await _movieService.ExistsAsync(movieId)) return NotFound();
+            if (id == null) NotFound();
 
             var movie = await _movieService.GetByIdAsync(id);
 
@@ -135,7 +135,7 @@ namespace PraxisTask_Movies.Controllers
 #pragma warning restore IDE0305
                     }
 
-                    await _movieService.UpdateAsync(movie);
+                    await _movieService.UpdateAsync(movieToUpdate);
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -153,7 +153,7 @@ namespace PraxisTask_Movies.Controllers
         // GET: MOVIES/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
-            if (id is not int movieId || await _movieService.ExistsAsync(movieId))
+            if (id == null)
             {
                 return NotFound();
             }
@@ -172,7 +172,7 @@ namespace PraxisTask_Movies.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int? id)
         {
-            if (id is not int movieId || await _movieService.ExistsAsync(movieId))
+            if (id is not int movieId || !await _movieService.ExistsAsync(movieId))
             {
                 return NotFound();
             }
