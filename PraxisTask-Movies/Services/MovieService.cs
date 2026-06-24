@@ -2,7 +2,7 @@
 using PraxisTask_Movies.Interfaces;
 using PraxisTask_Movies.Models;
 
-namespace PraxisTask_Movies.Service
+namespace PraxisTask_Movies.Services
 {
     public class MovieService(AppDbContext _context) : IMovieService
     {

@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PraxisTask_Movies.Interfaces;
 using PraxisTask_Movies.Models;
-using PraxisTask_Movies.Service;
+using PraxisTask_Movies.Services;
 
 namespace PraxisTask_Movies.Controllers
 {

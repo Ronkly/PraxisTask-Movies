@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PraxisTask_Movies.Models;
+using PraxisTask_Movies.Interfaces;
 using PraxisTask_Movies.Services;
 var builder = WebApplication.CreateBuilder(args);
 

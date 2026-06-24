@@ -2,7 +2,7 @@
 using PraxisTask_Movies.Models;
 using PraxisTask_Movies.Interfaces;
 
-namespace PraxisTask_Movies.Service
+namespace PraxisTask_Movies.Services
 {
     public class GenreService(AppDbContext _context) : IGenreService
     {
