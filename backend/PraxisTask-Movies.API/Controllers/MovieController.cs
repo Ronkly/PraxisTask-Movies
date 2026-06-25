@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using PraxisTask_Movies.Interfaces;
 using PraxisTask_Movies.Models;
 
+using Microsoft.AspNetCore.Authorization;
+
 namespace PraxisTask_Movies.Controllers
 {
     public class MovieController(IMovieService _movieService, IDirectorService _directorService, IGenreService _genreService) : Controller
@@ -14,6 +16,12 @@ namespace PraxisTask_Movies.Controllers
         public async Task<IActionResult> Index()
         {
             return View(await _movieService.GetAllAsync());
+        }
+        [HttpGet]
+        public async Task<IActionResult> GetAll()
+        {
+            var movies = await _movieService.GetAllAsync();
+            return Ok(movies);
         }
 
         // GET: MOVIES/Details/5
@@ -35,6 +43,7 @@ namespace PraxisTask_Movies.Controllers
         }
 
         // GET: MOVIES/Create
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create()
         {
             var directors = await _directorService.GetAllAsync();
@@ -50,6 +59,7 @@ namespace PraxisTask_Movies.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create([Bind("Id,Title,Description,ReleaseDate,Rating")] Movie movie, int[] selectedDirectors, int[] selectedGenres)
         {
             if (ModelState.IsValid)
@@ -80,6 +90,7 @@ namespace PraxisTask_Movies.Controllers
         }
 
         // GET: MOVIES/Edit/5
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null) NotFound();
@@ -102,6 +113,7 @@ namespace PraxisTask_Movies.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(int? id, [Bind("Id,Title,Description,ReleaseDate,Rating")] Movie movie, int[] selectedDirectors, int[] selectedGenres)
         {
             if (id != movie.Id) return NotFound();
@@ -151,6 +163,7 @@ namespace PraxisTask_Movies.Controllers
         }
 
         // GET: MOVIES/Delete/5
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -170,6 +183,7 @@ namespace PraxisTask_Movies.Controllers
         // POST: MOVIES/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteConfirmed(int? id)
         {
             if (id is not int movieId || !await _movieService.ExistsAsync(movieId))

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using PraxisTask_Movies.Interfaces;
 using PraxisTask_Movies.Models;
 using PraxisTask_Movies.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace PraxisTask_Movies.Controllers
 {
@@ -33,6 +34,7 @@ namespace PraxisTask_Movies.Controllers
         }
 
         // GET: DIRECTORS/Create
+        [Authorize(Roles = "Admin")]
         public IActionResult Create()
         {
             return View();
@@ -43,6 +45,7 @@ namespace PraxisTask_Movies.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create([Bind("Id,FirstName,MiddleName,SecondName,Biography,Birthday,Movies")] Director director)
         {
             if (ModelState.IsValid)
@@ -54,6 +57,7 @@ namespace PraxisTask_Movies.Controllers
         }
 
         // GET: DIRECTORS/Edit/5
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -73,6 +77,7 @@ namespace PraxisTask_Movies.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(int? id, [Bind("Id,FirstName,MiddleName,SecondName,Biography,Birthday,Movies")] Director director)
         {
             if (id != director.Id)
@@ -103,6 +108,7 @@ namespace PraxisTask_Movies.Controllers
         }
 
         // GET: DIRECTORS/Delete/5
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -122,6 +128,7 @@ namespace PraxisTask_Movies.Controllers
         // POST: DIRECTORS/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteConfirmed(int? id)
         {
             if (id == null)

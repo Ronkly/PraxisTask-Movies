@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PraxisTask_Movies.Models;
 using PraxisTask_Movies.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 
 namespace PraxisTask_Movies.Controllers
 {
@@ -33,6 +34,7 @@ namespace PraxisTask_Movies.Controllers
 
         // GET: Genre/Create
         [HttpGet]
+        [Authorize(Roles = "Admin")]
         public IActionResult Create()
         {
             return View();
@@ -41,6 +43,7 @@ namespace PraxisTask_Movies.Controllers
         // POST: Genre/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create([Bind("Id,Name,Description")] Genre genre)
         {
             if (ModelState.IsValid)
@@ -53,6 +56,7 @@ namespace PraxisTask_Movies.Controllers
         }
 
         // GET: Genre/Edit/5
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -71,6 +75,7 @@ namespace PraxisTask_Movies.Controllers
         // POST: Genre/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(int? id, [Bind("Id,Name,Description")] Genre genre)
         {
             if (id != genre.Id)
@@ -101,6 +106,7 @@ namespace PraxisTask_Movies.Controllers
         }
 
         // GET: Genre/Delete/5
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -121,6 +127,7 @@ namespace PraxisTask_Movies.Controllers
         // POST: Genre/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var result = await _genreService.DeleteAsync(id);
