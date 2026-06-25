@@ -204,35 +204,35 @@ namespace PraxisTask_Movies.Controllers
         // For react
 
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> ApiGetAll()
         {
             var movies = await _movieService.GetAllAsync();
             return Ok(movies);
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetById(int id)
+        public async Task<IActionResult> ApiGetById(int id)
         {
             var movie = await _movieService.GetByIdAsync(id);
             return Ok(movie);
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] Movie movie)
+        public async Task<IActionResult> ApiCreate([FromBody] Movie movie)
         {
             var result = await _movieService.AddAsync(movie);
             return Ok(result);
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, [FromBody] Movie movie)
+        public async Task<IActionResult> ApiUpdate(int id, [FromBody] Movie movie)
         {
             var result = await _movieService.UpdateAsync(movie);
             return Ok(result);
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> ApiDelete(int id)
         {
             var result = await _movieService.DeleteAsync(id);
             return Ok(result);

@@ -89,7 +89,7 @@ namespace PraxisTask_Movies.Controllers
         // For react
 
         [HttpGet]
-        public async Task<IActionResult> GetAllUsers()
+        public async Task<IActionResult> ApiGetAllUsers()
         {
             var users = await _userManager.Users.ToListAsync();
             var result = new System.Collections.Generic.List<object>();

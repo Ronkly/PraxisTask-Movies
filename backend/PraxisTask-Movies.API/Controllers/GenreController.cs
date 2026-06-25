@@ -145,14 +145,14 @@ namespace PraxisTask_Movies.Controllers
 
         // For react
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> ApiGetAll()
         {
             var genres = await _genreService.GetAllAsync();
             return Ok(genres);
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetById(int id)
+        public async Task<IActionResult> ApiGetById(int id)
         {
             var genre = await _genreService.GetByIdAsync(id);
             return Ok(genre);
@@ -166,14 +166,14 @@ namespace PraxisTask_Movies.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, [FromBody] Genre genre)
+        public async Task<IActionResult> ApiUpdate(int id, [FromBody] Genre genre)
         {
             var result = await _genreService.UpdateAsync(genre);
             return Ok(result);
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> ApiDelete(int id)
         {
             var result = await _genreService.DeleteAsync(id);
             return Ok(result);
