@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Movie } from '../types';
+import type { Movie } from '../types';
 import { Modal } from '../components/Modal';
-import { useAuth } from '../context/AuthContext';
 
 export const mockMovies: Movie[] = [
     {
@@ -17,11 +16,9 @@ export const mockMovies: Movie[] = [
 ];
 
 export function MovieIndex() {
-    const { user } = useAuth();
-    const isAdmin = user?.role === 'Admin';
     const [movies, setMovies] = useState<Movie[]>(mockMovies);
     const [isAddModalOpen, setAddModalOpen] = useState(false);
-    
+
     // form state
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
@@ -48,15 +45,13 @@ export function MovieIndex() {
     return (
         <div>
             <h1>Movies Index</h1>
-            {isAdmin && (
-                <p>
-                    <button className="btn" onClick={() => setAddModalOpen(true)}>Create New</button>
-                </p>
-            )}
-            <table className="table" style={{width: '100%', textAlign: 'left', borderCollapse: 'collapse', marginTop: '20px'}}>
+            <p>
+                <button className="btn" onClick={() => setAddModalOpen(true)}>Create New</button>
+            </p>
+            <table className="table" style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse', marginTop: '20px' }}>
                 <thead>
-                    <tr style={{borderBottom: '2px solid #ddd'}}>
-                        <th style={{padding: '8px'}}>Title</th>
+                    <tr style={{ borderBottom: '2px solid #ddd' }}>
+                        <th style={{ padding: '8px' }}>Title</th>
                         <th>Description</th>
                         <th>Release Date</th>
                         <th>Rating</th>
@@ -67,13 +62,13 @@ export function MovieIndex() {
                 </thead>
                 <tbody>
                     {movies.map(item => (
-                        <tr key={item.id} style={{borderBottom: '1px solid #ddd'}}>
-                            <td style={{padding: '8px'}}>{item.title}</td>
+                        <tr key={item.id} style={{ borderBottom: '1px solid #ddd' }}>
+                            <td style={{ padding: '8px' }}>{item.title}</td>
                             <td>{item.description}</td>
                             <td>{item.releaseDate}</td>
                             <td>{item.rating}</td>
                             <td>
-                                <ul style={{paddingLeft: '20px', margin: 0}}>
+                                <ul style={{ paddingLeft: '20px', margin: 0 }}>
                                     {item.directors.map(d => (
                                         <li key={d.id}>{d.firstName} {d.secondName}</li>
                                     ))}
