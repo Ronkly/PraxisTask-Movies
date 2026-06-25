@@ -361,4 +361,5 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
-/PraxisTask-Movies/di-servisni-sloj.html
+backend/PraxisTask-Movies.API/di-servisni-sloj.html
+Filmoteka_Zadatak_v2.md
