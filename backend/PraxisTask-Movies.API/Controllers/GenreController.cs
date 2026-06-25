@@ -142,5 +142,41 @@ namespace PraxisTask_Movies.Controllers
         {
             return await _genreService.ExistsAsync(id);
         }
+
+        // For react
+        [HttpGet]
+        public async Task<IActionResult> GetAll()
+        {
+            var genres = await _genreService.GetAllAsync();
+            return Ok(genres);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetById(int id)
+        {
+            var genre = await _genreService.GetByIdAsync(id);
+            return Ok(genre);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ApiCreate([FromBody] Genre genre)
+        {
+            var result = await _genreService.AddAsync(genre);
+            return Ok(result);
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Update(int id, [FromBody] Genre genre)
+        {
+            var result = await _genreService.UpdateAsync(genre);
+            return Ok(result);
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var result = await _genreService.DeleteAsync(id);
+            return Ok(result);
+        }
     }
 }

@@ -17,12 +17,6 @@ namespace PraxisTask_Movies.Controllers
         {
             return View(await _movieService.GetAllAsync());
         }
-        [HttpGet]
-        public async Task<IActionResult> GetAll()
-        {
-            var movies = await _movieService.GetAllAsync();
-            return Ok(movies);
-        }
 
         // GET: MOVIES/Details/5
         public async Task<IActionResult> Details(int? id)
@@ -205,6 +199,43 @@ namespace PraxisTask_Movies.Controllers
         private async Task<bool> MovieExists(int id)
         {
             return await _movieService.ExistsAsync(id);
+        }
+
+        // For react
+
+        [HttpGet]
+        public async Task<IActionResult> GetAll()
+        {
+            var movies = await _movieService.GetAllAsync();
+            return Ok(movies);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetById(int id)
+        {
+            var movie = await _movieService.GetByIdAsync(id);
+            return Ok(movie);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create([FromBody] Movie movie)
+        {
+            var result = await _movieService.AddAsync(movie);
+            return Ok(result);
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Update(int id, [FromBody] Movie movie)
+        {
+            var result = await _movieService.UpdateAsync(movie);
+            return Ok(result);
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var result = await _movieService.DeleteAsync(id);
+            return Ok(result);
         }
     }
 }

@@ -155,5 +155,41 @@ namespace PraxisTask_Movies.Controllers
             }
             return await _directorService.ExistsAsync(id);
         }
+
+        // For react
+        [HttpGet]
+        public async Task<IActionResult> ApiGetAll()
+        {
+            var directors = await _directorService.GetAllAsync();
+            return Ok(directors);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> ApiGetById(int id)
+        {
+            var director = await _directorService.GetByIdAsync(id);
+            return Ok(director);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ApiCreate([FromBody] Director director)
+        {
+            var result = await _directorService.AddAsync(director);
+            return Ok(result);
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> ApiUpdate(int id, [FromBody] Director director)
+        {
+            var result = await _directorService.UpdateAsync(director);
+            return Ok(result);
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> ApiDelete(int id)
+        {
+            var result = await _directorService.DeleteAsync(id);
+            return Ok(result);
+        }
     }
 }

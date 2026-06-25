@@ -85,6 +85,81 @@ namespace PraxisTask_Movies.Controllers
             }
             return RedirectToAction("Index");
         }
+
+        // For react
+
+        [HttpGet]
+        public async Task<IActionResult> GetAllUsers()
+        {
+            var users = await _userManager.Users.ToListAsync();
+            var result = new System.Collections.Generic.List<object>();
+            foreach (var user in users)
+            {
+                var roles = await _userManager.GetRolesAsync(user);
+                result.Add(new { userId = user.Id, email = user.Email, roles });
+            }
+            return Ok(result);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ApiMakeAdmin([FromBody] UserIdRequest request)
+        {
+            var user = await _userManager.FindByIdAsync(request.UserId);
+            if (user == null)
+            {
+                return NotFound(new { error = "User not found." });
+            }
+
+            if (!await _userManager.IsInRoleAsync(user, "Admin"))
+            {
+                await _userManager.AddToRoleAsync(user, "Admin");
+            }
+
+            var roles = await _userManager.GetRolesAsync(user);
+            return Ok(new { userId = user.Id, email = user.Email, roles });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ApiRemoveAdmin([FromBody] UserIdRequest request)
+        {
+            var user = await _userManager.FindByIdAsync(request.UserId);
+            if (user == null)
+            {
+                return NotFound(new { error = "User not found." });
+            }
+
+            if (await _userManager.IsInRoleAsync(user, "Admin"))
+            {
+                await _userManager.RemoveFromRoleAsync(user, "Admin");
+            }
+
+            var roles = await _userManager.GetRolesAsync(user);
+            return Ok(new { userId = user.Id, email = user.Email, roles });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ApiDeleteUser([FromBody] UserIdRequest request)
+        {
+            var user = await _userManager.FindByIdAsync(request.UserId);
+            if (user == null)
+            {
+                return NotFound(new { error = "User not found." });
+            }
+
+            // Prevent deleting oneself
+            if (user.Id == _userManager.GetUserId(User))
+            {
+                return BadRequest(new { error = "You cannot delete your own account from the Admin Panel." });
+            }
+
+            var result = await _userManager.DeleteAsync(user);
+            if (!result.Succeeded)
+            {
+                return BadRequest(new { errors = result.Errors.Select(e => e.Description) });
+            }
+
+            return Ok(new { message = "User deleted successfully." });
+        }
     }
 }
 
@@ -95,5 +170,10 @@ namespace PraxisTask_Movies.Models.ViewModels
         public string UserId { get; set; }
         public string Email { get; set; }
         public System.Collections.Generic.IEnumerable<string> Roles { get; set; }
+    }
+
+    public class UserIdRequest
+    {
+        public string UserId { get; set; }
     }
 }
