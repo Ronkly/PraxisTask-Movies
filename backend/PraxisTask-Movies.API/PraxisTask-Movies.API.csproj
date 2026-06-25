@@ -14,7 +14,11 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="9.0.12" />
+<<<<<<< HEAD
     <PackageReference Include="Swashbuckle.AspNetCore" Version="9.0.6" />
+=======
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="7.3.2" />
+>>>>>>> 6b5e3d5673d3cd1fae13642de83835c7c57b1991
   </ItemGroup>
 
 </Project>
