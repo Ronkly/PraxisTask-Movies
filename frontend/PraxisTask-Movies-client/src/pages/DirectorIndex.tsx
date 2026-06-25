@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Director } from '../types';
 import { Modal } from '../components/Modal';
-import { useAuth } from '../context/AuthContext';
 
 export const mockDirectors: Director[] = [
     { id: 1, firstName: "Frank", secondName: "Darabont" },
@@ -10,11 +9,9 @@ export const mockDirectors: Director[] = [
 ];
 
 export function DirectorIndex() {
-    const { user } = useAuth();
-    const isAdmin = user?.role === 'Admin';
     const [directors, setDirectors] = useState<Director[]>(mockDirectors);
     const [isAddModalOpen, setAddModalOpen] = useState(false);
-    
+
     const [firstName, setFirstName] = useState('');
     const [secondName, setSecondName] = useState('');
 
@@ -33,23 +30,21 @@ export function DirectorIndex() {
     return (
         <div>
             <h1>Directors Index</h1>
-            {isAdmin && (
-                <p>
-                    <button className="btn" onClick={() => setAddModalOpen(true)}>Create New</button>
-                </p>
-            )}
-            <table className="table" style={{width: '100%', textAlign: 'left', borderCollapse: 'collapse', marginTop: '20px'}}>
+            <p>
+                <button className="btn" onClick={() => setAddModalOpen(true)}>Create New</button>
+            </p>
+            <table className="table" style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse', marginTop: '20px' }}>
                 <thead>
-                    <tr style={{borderBottom: '2px solid #ddd'}}>
-                        <th style={{padding: '8px'}}>First Name</th>
+                    <tr style={{ borderBottom: '2px solid #ddd' }}>
+                        <th style={{ padding: '8px' }}>First Name</th>
                         <th>Second Name</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     {directors.map(item => (
-                        <tr key={item.id} style={{borderBottom: '1px solid #ddd'}}>
-                            <td style={{padding: '8px'}}>{item.firstName}</td>
+                        <tr key={item.id} style={{ borderBottom: '1px solid #ddd' }}>
+                            <td style={{ padding: '8px' }}>{item.firstName}</td>
                             <td>{item.secondName}</td>
                             <td>
                                 <Link to={`/directors/details/${item.id}`}>Details</Link>
