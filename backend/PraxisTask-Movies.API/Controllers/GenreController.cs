@@ -6,177 +6,59 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace PraxisTask_Movies.Controllers
 {
-    public class GenreController(IGenreService _genreService) : Controller
+    [ApiController]
+    [Route("api/[controller]")]
+    public class GenreController(IGenreService _genreService) : ControllerBase
     {
-        // GET: Genre
-        public async Task<IActionResult> Index()
-        {
-            return View(await _genreService.GetAllAsync());
-        }
-
-        // GET: Genre/Details/5
-        public async Task<IActionResult> Details(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var genre = await _genreService.GetByIdAsync(id);
-
-            if (genre == null)
-            {
-                return NotFound();
-            }
-
-            return View(genre);
-        }
-
-        // GET: Genre/Create
         [HttpGet]
-        [Authorize(Roles = "Admin")]
-        public IActionResult Create()
+        public async Task<IActionResult> GetAll()
         {
-            return View();
-        }
-
-        // POST: Genre/Create
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Create([Bind("Id,Name,Description")] Genre genre)
-        {
-            if (ModelState.IsValid)
-            {
-                await _genreService.AddAsync(genre);
-                return RedirectToAction(nameof(Index));
-            }
-
-            return View(genre);
-        }
-
-        // GET: Genre/Edit/5
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Edit(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var genre = await _genreService.GetByIdAsync(id);
-            if (genre == null)
-            {
-                return NotFound();
-            }
-            return View(genre);
-        }
-
-        // POST: Genre/Edit/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Edit(int? id, [Bind("Id,Name,Description")] Genre genre)
-        {
-            if (id != genre.Id)
-            {
-                return NotFound();
-            }
-
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    await _genreService.UpdateAsync(genre);
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!await GenreExists(genre.Id))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            return View(genre);
-        }
-
-        // GET: Genre/Delete/5
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Delete(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var genre = await _genreService.GetByIdAsync(id);
-
-            if (genre == null)
-            {
-                return NotFound();
-            }
-
-            return View(genre);
-        }
-
-        // POST: Genre/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-            var result = await _genreService.DeleteAsync(id);
-            if (result.Success)
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            return NotFound();
-        }
-
-        private async Task<bool> GenreExists(int id)
-        {
-            return await _genreService.ExistsAsync(id);
-        }
-
-        // For react
-        [HttpGet]
-        public async Task<IActionResult> ApiGetAll()
-        {
-            var genres = await _genreService.GetAllAsync();
-            return Ok(genres);
+            return Ok(await _genreService.GetAllAsync());
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> ApiGetById(int id)
+        public async Task<IActionResult> GetById(int id)
         {
             var genre = await _genreService.GetByIdAsync(id);
+            if (genre == null) return NotFound();
             return Ok(genre);
         }
 
         [HttpPost]
-        public async Task<IActionResult> ApiCreate([FromBody] Genre genre)
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Create([FromBody] Genre genre)
         {
-            var result = await _genreService.AddAsync(genre);
-            return Ok(result);
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+            await _genreService.AddAsync(genre);
+            return CreatedAtAction(nameof(GetById), new { id = genre.Id }, genre);
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> ApiUpdate(int id, [FromBody] Genre genre)
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Update(int id, [FromBody] Genre genre)
         {
-            var result = await _genreService.UpdateAsync(genre);
-            return Ok(result);
+            if (id != genre.Id) return BadRequest();
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+
+            try
+            {
+                await _genreService.UpdateAsync(genre);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!await _genreService.ExistsAsync(id)) return NotFound();
+                throw;
+            }
+            return NoContent();
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> ApiDelete(int id)
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Delete(int id)
         {
             var result = await _genreService.DeleteAsync(id);
-            return Ok(result);
+            if (!result.Success) return NotFound();
+            return NoContent();
         }
     }
 }

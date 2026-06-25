@@ -6,6 +6,8 @@ using System.Threading.Tasks;
 
 namespace PraxisTask_Movies.Controllers
 {
+    [ApiController]
+    [Route("api/[controller]")]
     public class AccountController : Controller
     {
         private readonly UserManager<IdentityUser> _userManager;

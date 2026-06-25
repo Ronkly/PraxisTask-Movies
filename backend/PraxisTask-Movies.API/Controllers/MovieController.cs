@@ -1,241 +1,107 @@
-
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using PraxisTask_Movies.Interfaces;
 using PraxisTask_Movies.Models;
-
+using PraxisTask_Movies.DTOs;
 using Microsoft.AspNetCore.Authorization;
 
 namespace PraxisTask_Movies.Controllers
 {
-    public class MovieController(IMovieService _movieService, IDirectorService _directorService, IGenreService _genreService) : Controller
+    [ApiController]
+    [Route("api/[controller]")]
+    public class MovieController(IMovieService _movieService, IDirectorService _directorService, IGenreService _genreService) : ControllerBase
     {
-
-        // GET: MOVIES
-        public async Task<IActionResult> Index()
-        {
-            return View(await _movieService.GetAllAsync());
-        }
-
-        // GET: MOVIES/Details/5
-        public async Task<IActionResult> Details(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var movie = await _movieService.GetByIdAsync(id);
-
-            if (movie == null)
-            {
-                return NotFound();
-            }
-
-            return View(movie);
-        }
-
-        // GET: MOVIES/Create
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Create()
-        {
-            var directors = await _directorService.GetAllAsync();
-            var directorsList = directors.Select(d => new { d.Id, FullName = d.FirstName + " " + d.SecondName }).ToList();
-
-            ViewBag.Directors = new MultiSelectList(directorsList, "Id", "FullName");
-            ViewBag.Genres = new MultiSelectList(await _genreService.GetAllAsync(), "Id", "Name");
-            return View();
-        }
-
-        // POST: MOVIES/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Create([Bind("Id,Title,Description,ReleaseDate,Rating")] Movie movie, int[] selectedDirectors, int[] selectedGenres)
-        {
-            if (ModelState.IsValid)
-            {
-                if (selectedDirectors != null)
-                {
-#pragma warning disable IDE0305
-                    movie.Directors = (await _directorService.GetSelectedDirectorsByIdAsync(selectedDirectors)).ToList();
-#pragma warning restore IDE0305
-                }
-                if (selectedGenres != null)
-                {
-#pragma warning disable IDE0305
-                    movie.Genres = (await _genreService.GetSelectedGenresByIdAsync(selectedGenres)).ToList();
-#pragma warning restore IDE0305
-                }
-
-                await _movieService.AddAsync(movie);
-                return RedirectToAction(nameof(Index));
-            }
-
-            var directors = await _directorService.GetAllAsync();
-            var directorsList = directors.Select(d => new { d.Id, FullName = d.FirstName + " " + d.SecondName }).ToList();
-
-            ViewBag.Directors = new MultiSelectList(directorsList, "Id", "FullName", selectedDirectors);
-            ViewBag.Genres = new MultiSelectList(await _genreService.GetAllAsync(), "Id", "Name", selectedGenres);
-            return View(movie);
-        }
-
-        // GET: MOVIES/Edit/5
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Edit(int? id)
-        {
-            if (id == null) NotFound();
-
-            var movie = await _movieService.GetByIdAsync(id);
-
-            if (movie == null) return NotFound();
-
-            var currentDirectors = movie.Directors.Select(d => d.Id).ToArray();
-            var currentGenres = movie.Genres.Select(g => g.Id).ToArray();
-
-            ViewBag.Directors = new MultiSelectList(await _directorService.GetAllAsync(), "Id", "SecondName", currentDirectors);
-            ViewBag.Genres = new MultiSelectList(await _genreService.GetAllAsync(), "Id", "Name", currentGenres);
-
-            return View(movie);
-        }
-
-        // POST: MOVIES/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Edit(int? id, [Bind("Id,Title,Description,ReleaseDate,Rating")] Movie movie, int[] selectedDirectors, int[] selectedGenres)
-        {
-            if (id != movie.Id) return NotFound();
-
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    var movieToUpdate = await _movieService.GetByIdAsync(id);
-
-                    if (movieToUpdate == null) return NotFound();
-
-                    movieToUpdate.Title = movie.Title;
-                    movieToUpdate.Description = movie.Description;
-                    movieToUpdate.ReleaseDate = movie.ReleaseDate;
-                    movieToUpdate.Rating = movie.Rating;
-
-                    movieToUpdate.Directors.Clear();
-                    if (selectedDirectors != null)
-                    {
-#pragma warning disable IDE0305
-                        movieToUpdate.Directors = (await _directorService.GetSelectedDirectorsByIdAsync(selectedDirectors)).ToList();
-#pragma warning restore IDE0305                    
-                    }
-
-                    movieToUpdate.Genres.Clear();
-                    if (selectedGenres != null)
-                    {
-#pragma warning disable IDE0305
-                        movieToUpdate.Genres = (await _genreService.GetSelectedGenresByIdAsync(selectedGenres)).ToList();
-#pragma warning restore IDE0305
-                    }
-
-                    await _movieService.UpdateAsync(movieToUpdate);
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!await MovieExists(movie.Id)) return NotFound();
-                    else throw;
-                }
-                return RedirectToAction(nameof(Index));
-            }
-
-            ViewBag.Directors = new MultiSelectList(await _directorService.GetAllAsync(), "Id", "SecondName", selectedDirectors);
-            ViewBag.Genres = new MultiSelectList(await _genreService.GetAllAsync(), "Id", "Name", selectedGenres);
-            return View(movie);
-        }
-
-        // GET: MOVIES/Delete/5
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Delete(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var movie = await _movieService.GetByIdAsync(id);
-            if (movie == null)
-            {
-                return NotFound();
-            }
-
-            return View(movie);
-        }
-
-        // POST: MOVIES/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> DeleteConfirmed(int? id)
-        {
-            if (id is not int movieId || !await _movieService.ExistsAsync(movieId))
-            {
-                return NotFound();
-            }
-
-            var result = await _movieService.DeleteAsync(movieId);
-            if (result.Success)
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            else
-            {
-                return NotFound();
-            }
-        }
-
-        private async Task<bool> MovieExists(int id)
-        {
-            return await _movieService.ExistsAsync(id);
-        }
-
-        // For react
-
         [HttpGet]
-        public async Task<IActionResult> ApiGetAll()
+        public async Task<IActionResult> GetAll()
         {
-            var movies = await _movieService.GetAllAsync();
-            return Ok(movies);
+            return Ok(await _movieService.GetAllAsync());
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> ApiGetById(int id)
+        public async Task<IActionResult> GetById(int id)
         {
             var movie = await _movieService.GetByIdAsync(id);
+            if (movie == null) return NotFound();
             return Ok(movie);
         }
 
         [HttpPost]
-        public async Task<IActionResult> ApiCreate([FromBody] Movie movie)
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Create([FromBody] MovieCreateUpdateDto dto)
         {
-            var result = await _movieService.AddAsync(movie);
-            return Ok(result);
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+
+            var movie = new Movie
+            {
+                Title = dto.Title,
+                Description = dto.Description,
+                ReleaseDate = dto.ReleaseDate,
+                Rating = dto.Rating
+            };
+
+            if (dto.SelectedDirectors != null && dto.SelectedDirectors.Length > 0)
+            {
+                movie.Directors = (await _directorService.GetSelectedDirectorsByIdAsync(dto.SelectedDirectors)).ToList();
+            }
+
+            if (dto.SelectedGenres != null && dto.SelectedGenres.Length > 0)
+            {
+                movie.Genres = (await _genreService.GetSelectedGenresByIdAsync(dto.SelectedGenres)).ToList();
+            }
+
+            await _movieService.AddAsync(movie);
+            return CreatedAtAction(nameof(GetById), new { id = movie.Id }, movie);
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> ApiUpdate(int id, [FromBody] Movie movie)
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Update(int id, [FromBody] MovieCreateUpdateDto dto)
         {
-            var result = await _movieService.UpdateAsync(movie);
-            return Ok(result);
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+
+            var movieToUpdate = await _movieService.GetByIdAsync(id);
+            if (movieToUpdate == null) return NotFound();
+
+            movieToUpdate.Title = dto.Title;
+            movieToUpdate.Description = dto.Description;
+            movieToUpdate.ReleaseDate = dto.ReleaseDate;
+            movieToUpdate.Rating = dto.Rating;
+
+            movieToUpdate.Directors.Clear();
+            if (dto.SelectedDirectors != null && dto.SelectedDirectors.Length > 0)
+            {
+                movieToUpdate.Directors = (await _directorService.GetSelectedDirectorsByIdAsync(dto.SelectedDirectors)).ToList();
+            }
+
+            movieToUpdate.Genres.Clear();
+            if (dto.SelectedGenres != null && dto.SelectedGenres.Length > 0)
+            {
+                movieToUpdate.Genres = (await _genreService.GetSelectedGenresByIdAsync(dto.SelectedGenres)).ToList();
+            }
+
+            try
+            {
+                await _movieService.UpdateAsync(movieToUpdate);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!await _movieService.ExistsAsync(id)) return NotFound();
+                throw;
+            }
+
+            return NoContent();
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> ApiDelete(int id)
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Delete(int id)
         {
+            if (!await _movieService.ExistsAsync(id)) return NotFound();
+
             var result = await _movieService.DeleteAsync(id);
-            return Ok(result);
+            if (!result.Success) return BadRequest();
+
+            return NoContent();
         }
     }
 }
