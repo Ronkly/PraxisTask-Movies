@@ -8,7 +8,7 @@ namespace PraxisTask_Movies.Services
     {
         public async Task<IEnumerable<Movie>> GetAllAsync()
         {
-            return await _context.Movie.Include(g => g.Directors).Include(g => g.Genres).ToListAsync();
+            return await _context.Movie.Include(m => m.Directors).Include(m => m.Genres).ToListAsync();
         }
 
         public async Task<Movie?> GetByIdAsync(int? id)
@@ -17,7 +17,7 @@ namespace PraxisTask_Movies.Services
             {
                 return null;
             }
-            return await _context.Movie.Include(g => g.Directors).Include(g => g.Genres).FirstOrDefaultAsync(g => g.Id == id);
+            return await _context.Movie.Include(m => m.Directors).Include(m => m.Genres).FirstOrDefaultAsync(m => m.Id == id);
         }
 
         public async Task<ServiceResult> AddAsync(Movie movie)
