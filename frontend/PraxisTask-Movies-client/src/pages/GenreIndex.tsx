@@ -2,25 +2,23 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Genre } from '../types';
 import { Modal } from '../components/Modal';
-
-export const mockGenres: Genre[] = [
-    { id: 1, name: "Drama" },
-    { id: 2, name: "Action" }
-];
+import { genreApi } from '../api/genreApi';
 
 export function GenreIndex() {
-    const [genres, setGenres] = useState<Genre[]>(mockGenres);
+    const [genres, setGenres] = useState<Genre[]>([]);
     const [isAddModalOpen, setAddModalOpen] = useState(false);
     
     const [name, setName] = useState('');
 
     const handleAdd = (e: React.FormEvent) => {
         e.preventDefault();
-        const newGen: Genre = {
-            id: Date.now(),
-            name
+        const newGenre: Genre = {
+            id: 0,
+            name,
+            description: '',
+            movies: []
         };
-        setGenres([...genres, newGen]);
+        setGenres([...genres, newGenre]);
         setAddModalOpen(false);
         setName('');
     };

@@ -1,34 +1,41 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Movie } from '../types';
 import { Modal } from '../components/Modal';
-
-export const mockMovies: Movie[] = [
-    {
-        id: 1,
-        title: "The Shawshank Redemption",
-        description: "Two imprisoned men bond over a number of years, finding solace and eventual redemption through acts of common decency.",
-        releaseDate: "1994-09-22",
-        rating: 9.3,
-        directors: [{ id: 1, firstName: "Frank", secondName: "Darabont" }],
-        genres: [{ id: 1, name: "Drama" }]
-    }
-];
+import { movieApi } from '../api/movieApi';
 
 export function MovieIndex() {
-    const [movies, setMovies] = useState<Movie[]>(mockMovies);
+    const [movies, setMovies] = useState<Movie[]>([]);
     const [isAddModalOpen, setAddModalOpen] = useState(false);
+    const [loading, setLoading] = useState<boolean>(true);
 
-    // form state
+    // Состояние формы
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
     const [releaseDate, setReleaseDate] = useState('');
     const [rating, setRating] = useState('');
 
-    const handleAdd = (e: React.FormEvent) => {
+    // Функция получения актуальных данных с бэкенда
+    const loadMovies = async () => {
+        try {
+            const data = await movieApi.getAll();
+            setMovies(data);
+        } catch (error) {
+            console.error("Error loading movies:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        loadMovies();
+    }, []);
+
+    const handleAdd = async (e: React.FormEvent) => {
         e.preventDefault();
+        
         const newMovie: Movie = {
-            id: Date.now(),
+            id: 0,
             title,
             description,
             releaseDate,
@@ -36,11 +43,25 @@ export function MovieIndex() {
             directors: [],
             genres: []
         };
-        setMovies([...movies, newMovie]);
-        setAddModalOpen(false);
-        // reset form
-        setTitle(''); setDescription(''); setReleaseDate(''); setRating('');
+
+        try {
+            await movieApi.create(newMovie);
+            setAddModalOpen(false);
+
+            setTitle(''); 
+            setDescription(''); 
+            setReleaseDate(''); 
+            setRating('');
+            
+            await loadMovies();
+        } catch (error) {
+            console.error("Error creating a movie:", error);
+        }
     };
+
+    if (loading) {
+        return <div>Loading...</div>;
+    }
 
     return (
         <div>
@@ -65,17 +86,17 @@ export function MovieIndex() {
                         <tr key={item.id} style={{ borderBottom: '1px solid #ddd' }}>
                             <td style={{ padding: '8px' }}>{item.title}</td>
                             <td>{item.description}</td>
-                            <td>{item.releaseDate}</td>
+                            <td>{item.releaseDate ? new Date(item.releaseDate).toLocaleDateString() : ''}</td>
                             <td>{item.rating}</td>
                             <td>
                                 <ul style={{ paddingLeft: '20px', margin: 0 }}>
-                                    {item.directors.map(d => (
+                                    {item.directors?.map(d => (
                                         <li key={d.id}>{d.firstName} {d.secondName}</li>
                                     ))}
                                 </ul>
                             </td>
                             <td>
-                                {item.genres.map(g => g.name).join(', ')}
+                                {item.genres?.map(g => g.name).join(', ')}
                             </td>
                             <td>
                                 <Link to={`/movies/details/${item.id}`}>Details</Link>

@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import type { Genre } from '../types';
-import { mockGenres } from './GenreIndex';
 import { Modal } from '../components/Modal';
+import { genreApi } from '../api/genreApi';
 
 export function GenreDetails() {
-    const { id } = useParams();
+    /*const { id } = useParams();
     const navigate = useNavigate();
 
-    const genToEdit = mockGenres.find(g => g.id === Number(id));
+    const genToEdit = genreApi.getById(Number(id));
 
     const [genre, setGenre] = useState<Genre | undefined>(genToEdit);
     const [isEditModalOpen, setEditModalOpen] = useState(false);
@@ -72,5 +72,8 @@ export function GenreDetails() {
                 </div>
             </Modal>
         </div>
-    );
+    ); */
+    return (
+        <div> "Hello" </div>
+    )
 }

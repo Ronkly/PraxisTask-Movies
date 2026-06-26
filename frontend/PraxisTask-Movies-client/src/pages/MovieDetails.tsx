@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import type { Movie } from '../types';
-import { mockMovies } from './MovieIndex';
 import { Modal } from '../components/Modal';
 import { useAuth } from '../context/AuthContext';
+import { movieApi } from '../api/movieApi';
 
 export function MovieDetails() {
     const { user } = useAuth();
@@ -11,10 +11,24 @@ export function MovieDetails() {
     const { id } = useParams();
     const navigate = useNavigate();
 
-    // In a real app we'd fetch the movie from API by id
-    const movieToEdit = mockMovies.find(m => m.id === Number(id));
+    const [loading, setLoading] = useState<boolean>(true);
 
-    const [movie, setMovie] = useState<Movie | undefined>(movieToEdit);
+    // In a real app we'd fetch the movie from API by id
+    const [movie, setMovie] = useState<Movie | undefined>(undefined);
+    const loadMovieToEdit = async () => {
+            try {
+                const data = await movieApi.getById(Number(id));
+                setMovie(data);
+            } catch (error) {
+                console.error("Error loading movies:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+    React.useEffect(() => {
+        loadMovieToEdit();
+    }, [id]);
     const [isEditModalOpen, setEditModalOpen] = useState(false);
     const [isDeleteModalOpen, setDeleteModalOpen] = useState(false);
 

@@ -6,7 +6,7 @@ namespace PraxisTask_Movies.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class HomeController : Controller
+    public class HomeController : ControllerBase
     {
         private readonly ILogger<HomeController> _logger;
 
@@ -15,20 +15,23 @@ namespace PraxisTask_Movies.Controllers
             _logger = logger;
         }
 
+        [HttpGet]
         public IActionResult Index()
         {
-            return View();
+            return Ok("Welcome to the API!");
         }
 
+        [HttpGet("Privacy")]
         public IActionResult Privacy()
         {
-            return View();
+            return Ok("Privacy policy goes here.");
         }
 
+        [HttpGet("Error")]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            return Ok("An error occurred.");
         }
     }
 }
