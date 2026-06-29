@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Modal } from '../components/Modal';
-
+import { useAuth } from '../context/AuthContext';
 import { mapFormData } from '../types/config';
 import type { EntityConfig } from '../types/config';
 
@@ -51,7 +51,11 @@ export function ItemIndex<T extends { id?: number }>({ config }: Props<T>) {
         <div>
             <h1>Movies Index</h1>
             <p>
-                <button className="btn" onClick={() => setAddModalOpen(true)}>Create New</button>
+                {useAuth().user?.role === 'Admin' && (
+                    <>
+                        <button className="btn" onClick={() => setAddModalOpen(true)}>Create New</button>
+                    </>
+                )}
             </p>
             <table className="table" style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse', marginTop: '20px' }}>
                 <thead>
@@ -99,26 +103,29 @@ export function ItemIndex<T extends { id?: number }>({ config }: Props<T>) {
                     ))}
                 </tbody>
             </table>
-
-            <Modal isOpen={isAddModalOpen} onClose={() => setAddModalOpen(false)} title={`Create New`}>
-                <form onSubmit={handleAdd}>
-                    {config.fields.map(field => (
-                        <div key={field.name} className="form-group">
-                            <label>{field.label}</label>
-                            <input
-                                type={field.type === 'multiselect' ? 'text' : field.type}
-                                value={formData[field.name] || ''}
-                                onChange={e => setFormData(prev => ({ ...prev, [field.name]: e.target.value }))}
-                                required={field.required}
-                            />
-                        </div>
-                    ))}
-                    <div className="btn-group">
-                        <button type="submit" className="btn">Create</button>
-                        <button type="button" className="btn btn-secondary" onClick={() => setAddModalOpen(false)}>Cancel</button>
-                    </div>
-                </form>
-            </Modal>
+            {useAuth().user?.role === 'Admin' && (
+                <>
+                    <Modal isOpen={isAddModalOpen} onClose={() => setAddModalOpen(false)} title={`Create New`}>
+                        <form onSubmit={handleAdd}>
+                            {config.fields.map(field => (
+                                <div key={field.name} className="form-group">
+                                    <label>{field.label}</label>
+                                    <input
+                                        type={field.type === 'multiselect' ? 'text' : field.type}
+                                        value={formData[field.name] || ''}
+                                        onChange={e => setFormData(prev => ({ ...prev, [field.name]: e.target.value }))}
+                                        required={field.required}
+                                    />
+                                </div>
+                            ))}
+                            <div className="btn-group">
+                                <button type="submit" className="btn">Create</button>
+                                <button type="button" className="btn btn-secondary" onClick={() => setAddModalOpen(false)}>Cancel</button>
+                            </div>
+                        </form>
+                    </Modal>
+                </>
+            )}
         </div>
     );
 }

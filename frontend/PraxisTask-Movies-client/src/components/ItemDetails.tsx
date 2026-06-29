@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Modal } from './Modal';
 import { mapFormData } from '../types/config';
 import type { EntityConfig } from '../types/config';
+import { useAuth } from '../context/AuthContext';
 
 interface Props<T> {
     config: EntityConfig<T>;
@@ -68,46 +69,49 @@ export function ItemDetails<T extends { id?: number }>({ config, fieldsContext }
     return (
         <div>
             <h1>Details</h1>
-            <button onClick={() => setEditModalOpen(true)}>Edit</button>
-            <button onClick={() => setDeleteModalOpen(true)}>Delete</button>
-
-            <Modal isOpen={isEditModalOpen} onClose={() => setEditModalOpen(false)} title="Edit">
-                <form onSubmit={handleEdit}>
-                    {config.fields.map(field => {
-                        const options = field.type === 'multiselect' ? getFieldOptions(field.name) : field.options;
-                        return (
-                            <div className="form-group" key={field.name}>
-                                <label>{field.label}</label>
-                                {field.type === 'multiselect' ? (
-                                    <select
-                                        multiple
-                                        value={formData[field.name] || []}
-                                        onChange={e => handleChange(field.name, Array.from(e.target.selectedOptions, o => Number(o.value)))}
-                                        required={field.required}
-                                    >
-                                        {options?.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
-                                    </select>
-                                ) : (
-                                    <input
-                                        type={field.type}
-                                        value={formData[field.name] ?? ''}
-                                        onChange={e => handleChange(field.name, e.target.value)}
-                                        required={field.required}
-                                    />
-                                )}
-                            </div>
-                        );
-                    })}
-                    <button type="submit" className="btn">Save</button>
-                </form>
-            </Modal>
-            <Modal isOpen={isDeleteModalOpen} onClose={() => setDeleteModalOpen(false)} title="Delete Item">
-                <p>Are you sure you want to delete this item?</p>
-                <div className="btn-group">
-                    <button className="btn btn-danger" onClick={handleDelete}>Delete</button>
-                    <button className="btn btn-secondary" onClick={() => setDeleteModalOpen(false)}>Cancel</button>
-                </div>
-            </Modal>
+            {useAuth().user?.role === 'Admin' && (
+                <>
+                    <button onClick={() => setEditModalOpen(true)}>Edit</button>
+                    <button onClick={() => setDeleteModalOpen(true)}>Delete</button>
+                    <Modal isOpen={isEditModalOpen} onClose={() => setEditModalOpen(false)} title="Edit">
+                        <form onSubmit={handleEdit}>
+                            {config.fields.map(field => {
+                                const options = field.type === 'multiselect' ? getFieldOptions(field.name) : field.options;
+                                return (
+                                    <div className="form-group" key={field.name}>
+                                        <label>{field.label}</label>
+                                        {field.type === 'multiselect' ? (
+                                            <select
+                                                multiple
+                                                value={formData[field.name] || []}
+                                                onChange={e => handleChange(field.name, Array.from(e.target.selectedOptions, o => Number(o.value)))}
+                                                required={field.required}
+                                            >
+                                                {options?.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+                                            </select>
+                                        ) : (
+                                            <input
+                                                type={field.type}
+                                                value={formData[field.name] ?? ''}
+                                                onChange={e => handleChange(field.name, e.target.value)}
+                                                required={field.required}
+                                            />
+                                        )}
+                                    </div>
+                                );
+                            })}
+                            <button type="submit" className="btn">Save</button>
+                        </form>
+                    </Modal>
+                    <Modal isOpen={isDeleteModalOpen} onClose={() => setDeleteModalOpen(false)} title="Delete Item">
+                        <p>Are you sure you want to delete this item?</p>
+                        <div className="btn-group">
+                            <button className="btn btn-danger" onClick={handleDelete}>Delete</button>
+                            <button className="btn btn-secondary" onClick={() => setDeleteModalOpen(false)}>Cancel</button>
+                        </div>
+                    </Modal>
+                </>
+            )}
         </div>
     );
 }
