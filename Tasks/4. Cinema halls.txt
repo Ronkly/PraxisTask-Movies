@@ -1,0 +1,37 @@
+1. Kreiranje sala (Administrator)
+Administrator ima mogućnost da kreira sale u kojima će se održavati filmske projekcije. Svaka sala treba da ima sledeće podatke:
+- Naziv sale (jedinstveni naziv koji je lako prepoznatljiv).
+- Kapacitet sale (maksimalan broj mesta dostupnih za projekcije).
+- Tip sale (standard, 3D, IMAX itd.).
+Zahtevi:
+- Administrator može dodavati nove sale.
+-  Sala ne može imati isti naziv kao već postojeća.
+- Administrator ne može brisati sale koje već imaju zakazane projekcije.
+ 
+2. Zadavanje termina projekcija filmova (Zaposleni)
+Zaposleni imaju mogućnost da unose termine projekcija filmova u određene sale, ali uz sledeće uslove:
+- Svaka projekcija sadrži:
+ - Film koji se prikazuje
+ - Datum i vreme početka projekcije
+ - Vreme završetka projekcije
+ - Sala u kojoj će se prikazivati film
+ - Broj dostupnih mesta (kapacitet sale)
+- Validacija pre dodavanja termina: 
+ - Nije moguće dodati više filmova u istu salu u istom terminu – pre dodavanja nove projekcije, potrebno je proveriti da li sala već ima zakazanu projekciju u tom periodu. 
+ - Termini se ne smeju preklapati – ako se film završava u 20:00, sledeći film može početi tek od 20:15 ili kasnije. 
+ - Maksimalan broj dostupnih mesta mora biti jednak kapacitetu sale. 
+3. Pregled dostupnih termina filmova (Korisnik)
+Korisnici treba da imaju mogućnost da pregledaju listu svih dostupnih projekcija filmova. Ovaj prikaz uključuje:
+- Naziv filma
+- Datum i vreme projekcije
+- Broj sale
+- Broj dostupnih mesta
+Zahtevi: 
+- Korisnici vide samo termine koji imaju slobodna mesta.
+ 
+ 
+4. Prijava korisnika na gledanje filma
+Korisnici mogu rezervisati mesto za određenu projekciju filma, pod sledećim uslovima: 
+- Ne mogu se prijaviti ako su sva mesta popunjena. 
+- Svaki korisnik može rezervisati samo jedno mesto po projekciji. 
+- Nakon uspešne rezervacije, broj dostupnih mesta se smanjuje.

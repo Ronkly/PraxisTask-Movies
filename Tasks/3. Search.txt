@@ -1,0 +1,20 @@
+1. Pretraga filmova
+- Korisnicima omogućiti pretragu filmova po naslovu.
+- Implementirati „live search“ opciju gde se rezultati ažuriraju dok korisnik kuca naziv filma.
+- Omogućiti pretragu po ključnim rečima u opisu filma. (bonus)
+ 
+2. Filtriranje filmova
+Korisnici treba da mogu filtrirati filmove prema različitim kriterijumima:
+- Žanr (akcija, drama, komedija, horor itd.)
+- Godina izdanja
+- Dostupnost (prikazati samo filmove koji su trenutno u bioskopima)
+ 
+Korisnici treba da mogu filtrirati filmove prema različitim kriterijumima:
+- Žanr (akcija, drama, komedija, horor itd.)
+- Godina izdanja
+- Dostupnost (prikazati samo filmove koji su trenutno u bioskopima)
+ 
+3. Paginacija filmova
+Kako bi se sprečilo preopterećenje sistema kada postoji veliki broj filmova, implementiraće se paginacija.
+- Prikazivati određeni broj filmova po stranici (npr. 10 filmova po stranici).
+- Omogućiti korisnicima da pređu na sledeću/prethodnu stranicu ili izaberu tačnu stranicu.
