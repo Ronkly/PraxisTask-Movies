@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Modal } from './Modal';
 import { mapFormData } from '../types/config';
-import type { EntityConfig } from '../types/config';
+import type { EntityConfig, FieldConfig } from '../types/config';
 import { useAuth } from '../context/AuthContext';
 
 interface Props<T> {
@@ -10,9 +10,36 @@ interface Props<T> {
     fieldsContext?: Record<string, any[]>;
 }
 
+function renderFieldValue<T>(field: FieldConfig<T>, item: T, fieldsContext?: Record<string, any[]>): React.ReactNode {
+    const raw = (item as any)[field.name];
+
+    if (raw === null || raw === undefined || raw === '') return '—';
+
+    if (field.type === 'multiselect') {
+        if (field.name === 'directors') {
+            const dirs = (item as any).directors as any[];
+            if (!dirs?.length) return '—';
+            return dirs.map(d => `${d.firstName} ${d.secondName}`).join(', ');
+        }
+        if (field.name === 'genres') {
+            const genres = (item as any).genres as any[];
+            if (!genres?.length) return '—';
+            return genres.map(g => g.name).join(', ');
+        }
+        return String(raw);
+    }
+
+    if (field.type === 'date') {
+        return new Date(raw).toLocaleDateString();
+    }
+
+    return String(raw);
+}
+
 export function ItemDetails<T extends { id?: number }>({ config, fieldsContext }: Props<T>) {
     const { id } = useParams();
     const navigate = useNavigate();
+    const { user } = useAuth();
     const [item, setItem] = useState<T | null>(null);
     const [formData, setFormData] = useState<Record<string, any>>({});
     const [isEditModalOpen, setEditModalOpen] = useState(false);
@@ -42,6 +69,8 @@ export function ItemDetails<T extends { id?: number }>({ config, fieldsContext }
         const mappedData = mapFormData<T>(formData, config.fields);
         await config.api.update(Number(id), mappedData);
         setEditModalOpen(false);
+        const data = await config.api.getById(Number(id));
+        setItem(data);
     };
 
     const handleDelete = async () => {
@@ -66,13 +95,32 @@ export function ItemDetails<T extends { id?: number }>({ config, fieldsContext }
 
     if (!item) return <div>Loading...</div>;
 
+    const isAdmin = user?.role === 'Admin';
+
     return (
         <div>
             <h1>Details</h1>
-            {useAuth().user?.role === 'Admin' && (
-                <>
+
+            {isAdmin && (
+                <div>
                     <button onClick={() => setEditModalOpen(true)}>Edit</button>
                     <button onClick={() => setDeleteModalOpen(true)}>Delete</button>
+                </div>
+            )}
+
+            <table>
+                <tbody>
+                    {config.fields.map(field => (
+                        <tr key={field.name}>
+                            <td><strong>{field.label}</strong></td>
+                            <td>{renderFieldValue(field, item, fieldsContext)}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+
+            {isAdmin && (
+                <>
                     <Modal isOpen={isEditModalOpen} onClose={() => setEditModalOpen(false)} title="Edit">
                         <form onSubmit={handleEdit}>
                             {config.fields.map(field => {
@@ -103,6 +151,7 @@ export function ItemDetails<T extends { id?: number }>({ config, fieldsContext }
                             <button type="submit" className="btn">Save</button>
                         </form>
                     </Modal>
+
                     <Modal isOpen={isDeleteModalOpen} onClose={() => setDeleteModalOpen(false)} title="Delete Item">
                         <p>Are you sure you want to delete this item?</p>
                         <div className="btn-group">
