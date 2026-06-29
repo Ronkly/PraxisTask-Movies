@@ -1,0 +1,113 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { Modal } from './Modal';
+import { mapFormData } from '../types/config';
+import type { EntityConfig } from '../types/config';
+
+interface Props<T> {
+    config: EntityConfig<T>;
+    fieldsContext?: Record<string, any[]>;
+}
+
+export function ItemDetails<T extends { id?: number }>({ config, fieldsContext }: Props<T>) {
+    const { id } = useParams();
+    const navigate = useNavigate();
+    const [item, setItem] = useState<T | null>(null);
+    const [formData, setFormData] = useState<Record<string, any>>({});
+    const [isEditModalOpen, setEditModalOpen] = useState(false);
+    const [isDeleteModalOpen, setDeleteModalOpen] = useState(false);
+
+    useEffect(() => {
+        const loadData = async () => {
+            if (id) {
+                const data = await config.api.getById(Number(id));
+                setItem(data);
+
+                const mappedFormData: Record<string, any> = { ...data };
+                if (data && (data as any).directors) {
+                    mappedFormData.directors = (data as any).directors.map((d: any) => d.id);
+                }
+                if (data && (data as any).genres) {
+                    mappedFormData.genres = (data as any).genres.map((g: any) => g.id);
+                }
+                setFormData(mappedFormData);
+            }
+        };
+        loadData();
+    }, [id, config]);
+
+    const handleEdit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        const mappedData = mapFormData<T>(formData, config.fields);
+        await config.api.update(Number(id), mappedData);
+        setEditModalOpen(false);
+    };
+
+    const handleDelete = async () => {
+        await config.api.delete(Number(id));
+        setDeleteModalOpen(false);
+        navigate(-1);
+    };
+
+    const handleChange = (name: string, value: any) => {
+        setFormData(prev => ({ ...prev, [name]: value }));
+    };
+
+    const getFieldOptions = (fieldName: string) => {
+        if (fieldName === 'directors') {
+            return fieldsContext?.directors?.map(d => ({ value: d.id, label: `${d.firstName} ${d.secondName}` })) || [];
+        }
+        if (fieldName === 'genres') {
+            return fieldsContext?.genres?.map(g => ({ value: g.id, label: g.name })) || [];
+        }
+        return [];
+    };
+
+    if (!item) return <div>Loading...</div>;
+
+    return (
+        <div>
+            <h1>Details</h1>
+            <button onClick={() => setEditModalOpen(true)}>Edit</button>
+            <button onClick={() => setDeleteModalOpen(true)}>Delete</button>
+
+            <Modal isOpen={isEditModalOpen} onClose={() => setEditModalOpen(false)} title="Edit">
+                <form onSubmit={handleEdit}>
+                    {config.fields.map(field => {
+                        const options = field.type === 'multiselect' ? getFieldOptions(field.name) : field.options;
+                        return (
+                            <div className="form-group" key={field.name}>
+                                <label>{field.label}</label>
+                                {field.type === 'multiselect' ? (
+                                    <select
+                                        multiple
+                                        value={formData[field.name] || []}
+                                        onChange={e => handleChange(field.name, Array.from(e.target.selectedOptions, o => Number(o.value)))}
+                                        required={field.required}
+                                    >
+                                        {options?.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+                                    </select>
+                                ) : (
+                                    <input
+                                        type={field.type}
+                                        value={formData[field.name] ?? ''}
+                                        onChange={e => handleChange(field.name, e.target.value)}
+                                        required={field.required}
+                                    />
+                                )}
+                            </div>
+                        );
+                    })}
+                    <button type="submit" className="btn">Save</button>
+                </form>
+            </Modal>
+            <Modal isOpen={isDeleteModalOpen} onClose={() => setDeleteModalOpen(false)} title="Delete Item">
+                <p>Are you sure you want to delete this item?</p>
+                <div className="btn-group">
+                    <button className="btn btn-danger" onClick={handleDelete}>Delete</button>
+                    <button className="btn btn-secondary" onClick={() => setDeleteModalOpen(false)}>Cancel</button>
+                </div>
+            </Modal>
+        </div>
+    );
+}
