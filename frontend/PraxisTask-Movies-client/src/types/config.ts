@@ -57,7 +57,8 @@ export const movieConfig: EntityConfig<Movie> = {
     { name: 'description', label: 'Description', type: 'text' },
     { name: 'releaseDate', label: 'Release Date', type: 'date' },
     { name: 'rating', label: 'Rating', type: 'number' },
-    { name: 'directors', label: 'Directors', type: 'multiselect' }
+    { name: 'directors', label: 'Directors', type: 'multiselect' },
+    { name: 'genres', label: 'Genres', type: 'multiselect' }
   ],
   routePrefix: 'movies'
 };
