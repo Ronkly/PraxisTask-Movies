@@ -1,6 +1,5 @@
 import axios from 'axios';
-import type { Genre } from '../types';
-import type { GenreCreateUpdateDto } from '../types';
+import type { Genre } from '../types/dataTypes';
 
 const API_URL = 'http://localhost:5000/api/Genre';
 
@@ -19,13 +18,13 @@ export const genreApi = {
   },
 
   // POST /api/Genre
-  create: async (dto: GenreCreateUpdateDto): Promise<Genre> => {
+  create: async (dto: Genre): Promise<Genre> => {
     const response = await axios.post<Genre>(API_URL, dto, { withCredentials: true });
     return response.data;
   },
 
   // PUT /api/Genre/{id}
-  update: async (id: number, dto: GenreCreateUpdateDto): Promise<void> => {
+  update: async (id: number, dto: Genre): Promise<void> => {
     await axios.put(`${API_URL}/${id}`, dto, { withCredentials: true });
   },
 

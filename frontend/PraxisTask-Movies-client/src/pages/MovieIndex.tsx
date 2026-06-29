@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { Movie } from '../types';
+import type { Movie } from '../types/dataTypes';
 import { Modal } from '../components/Modal';
 import { movieApi } from '../api/movieApi';
 
@@ -9,13 +9,11 @@ export function MovieIndex() {
     const [isAddModalOpen, setAddModalOpen] = useState(false);
     const [loading, setLoading] = useState<boolean>(true);
 
-    // Состояние формы
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
     const [releaseDate, setReleaseDate] = useState('');
     const [rating, setRating] = useState('');
 
-    // Функция получения актуальных данных с бэкенда
     const loadMovies = async () => {
         try {
             const data = await movieApi.getAll();

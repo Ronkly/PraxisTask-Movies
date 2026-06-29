@@ -1,6 +1,6 @@
 import axios from 'axios';
-import type { Movie } from '../types';
-import type { MovieCreateUpdateDto } from '../types';
+import type { Movie } from '../types/dataTypes';
+import type { MovieCreateUpdateDto } from '../types/dataTypes';
 
 const API_URL = 'http://localhost:5000/api/Movie';
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { authApi } from '../api/authApi';
 
@@ -7,8 +7,8 @@ export function AccountLogin() {
     const navigate = useNavigate();
     const { login } = useAuth();
     const [email, setEmail] = useState('');
-    const [password, setPassword] = useState(''); // Добавлено состояние
-    const [error, setError] = useState(''); // Для вывода ошибок
+    const [password, setPassword] = useState('');
+    const [error, setError] = useState('');
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -35,7 +35,6 @@ export function AccountLogin() {
                     <label>Password</label>
                     <input type="password" value={password} onChange={e => setPassword(e.target.value)} required />
                 </div>
-                {/* Выбор роли удален */}
                 <button type="submit" className="btn" style={{width: '100%', marginTop: '10px'}}>Log in</button>
             </form>
         </div>
@@ -58,7 +57,7 @@ export function AccountRegister() {
         }
         try {
             await authApi.register({ email, password, confirmPassword });
-            navigate('/account/login'); // При успехе кидаем на логин
+            navigate('/account/login');
         } catch (err: any) {
             setError(err.response?.data?.errors?.[0] || "Registration failed.");
         }
