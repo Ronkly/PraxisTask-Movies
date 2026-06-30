@@ -122,7 +122,7 @@ export function ItemIndex<T extends { id?: number }>({ config, fieldsContext }: 
 
     const handleAdd = async (e: React.FormEvent) => {
         e.preventDefault();
-        const mappedData = mapFormData<T>(formData, config.fields, fieldsContext);
+        const mappedData = mapFormData<T>(formData, config.fields);
 
         try {
             await config.api.create(mappedData);

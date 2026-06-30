@@ -16,7 +16,7 @@ namespace PraxisTask_Movies.Controllers
         {
             return Ok(await _movieService.GetAllAsync());
         }
-        
+
         [HttpGet("search")]
         public async Task<IActionResult> Search(
             [FromQuery] string? search,
@@ -55,7 +55,7 @@ namespace PraxisTask_Movies.Controllers
                 Title = dto.Title,
                 Description = dto.Description,
                 ReleaseDate = dto.ReleaseDate,
-                Rating = float.Parse(dto.Rating.ToString())
+                Rating = dto.Rating
             };
 
             if (dto.SelectedDirectors != null && dto.SelectedDirectors.Length > 0)
@@ -84,7 +84,7 @@ namespace PraxisTask_Movies.Controllers
             movieToUpdate.Title = dto.Title;
             movieToUpdate.Description = dto.Description;
             movieToUpdate.ReleaseDate = dto.ReleaseDate;
-            movieToUpdate.Rating = float.Parse(dto.Rating.ToString());
+            movieToUpdate.Rating = dto.Rating;
 
             movieToUpdate.Directors.Clear();
             if (dto.SelectedDirectors != null && dto.SelectedDirectors.Length > 0)

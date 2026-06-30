@@ -15,7 +15,7 @@ export interface FieldConfig<T> {
   name: keyof T & string;
   label: string;
   type: 'text' | 'number' | 'date' | 'multiselect';
-  required?: boolean; 
+  required?: boolean;
   options?: { value: any; label: string }[];
 }
 
@@ -27,36 +27,24 @@ export interface EntityConfig<T> {
 }
 
 export function mapFormData<T>(
-    formData: Record<string, any>, 
-    fields: FieldConfig<T>[],
-    fieldsContext?: Record<string, any[]>
+  formData: Record<string, any>,
+  fields: FieldConfig<T>[],
 ): T {
-    const result = { id: formData.id } as any;
-    
-    fields.forEach(field => {
-        const value = formData[field.name];
-        
-        if (field.type === 'number') {
-            result[field.name] = value ? Number(value) : null;
-        } else if (field.type === 'multiselect') {
-            if (Array.isArray(value)) {
-                if (fieldsContext && fieldsContext[field.name]) {
-                    result[field.name] = value.map((id: number) => {
-                        const fullObject = fieldsContext[field.name].find(item => item.id === id);
-                        return fullObject ? { ...fullObject } : { id };
-                    });
-                } else {
-                    result[field.name] = value.map((id: number) => ({ id }));
-                }
-            } else {
-                result[field.name] = [];
-            }
-        } else {
-            result[field.name] = value !== undefined && value !== '' ? value : null;
-        }
-    });
-    
-    return result as T;
+  const result = { id: formData.id } as any;
+
+  fields.forEach(field => {
+    const value = formData[field.name];
+
+    if (field.type === 'number') {
+      result[field.name] = value ? Number(value) : null;
+    } else if (field.type === 'multiselect') {
+      result[field.name] = Array.isArray(value) ? value.map(Number) : [];
+    } else {
+      result[field.name] = value !== undefined && value !== '' ? value : null;
+    }
+  });
+
+  return result as T;
 }
 
 export const directorConfig: EntityConfig<Director> = {

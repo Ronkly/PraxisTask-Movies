@@ -10,7 +10,7 @@ interface Props<T> {
     fieldsContext?: Record<string, any[]>;
 }
 
-function renderFieldValue<T>(field: FieldConfig<T>, item: T, fieldsContext?: Record<string, any[]>): React.ReactNode {
+function renderFieldValue<T>(field: FieldConfig<T>, item: T): React.ReactNode {
     const raw = (item as any)[field.name];
 
     if (raw === null || raw === undefined || raw === '') return '—';
@@ -67,7 +67,9 @@ export function ItemDetails<T extends { id?: number }>({ config, fieldsContext }
     const handleEdit = async (e: React.FormEvent) => {
         e.preventDefault();
         const mappedData = mapFormData<T>(formData, config.fields);
+
         await config.api.update(Number(id), mappedData);
+
         setEditModalOpen(false);
         const data = await config.api.getById(Number(id));
         setItem(data);
@@ -113,7 +115,7 @@ export function ItemDetails<T extends { id?: number }>({ config, fieldsContext }
                     {config.fields.map(field => (
                         <tr key={field.name}>
                             <td><strong>{field.label}</strong></td>
-                            <td>{renderFieldValue(field, item, fieldsContext)}</td>
+                            <td>{renderFieldValue(field, item)}</td>
                         </tr>
                     ))}
                 </tbody>
