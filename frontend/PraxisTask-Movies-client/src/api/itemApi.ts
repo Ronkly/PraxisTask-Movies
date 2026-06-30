@@ -2,6 +2,21 @@ import axios from 'axios';
 
 const BASE_URL = 'http://localhost:5000/api';
 
+export interface SearchParams {
+  search?: string;
+  genreId?: number;
+  year?: number;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface SearchResult<T> {
+  items: T[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+}
+
 export function createApi<T>(resource: string) {
   const API_URL = `${BASE_URL}/${resource}`;
 
@@ -9,6 +24,12 @@ export function createApi<T>(resource: string) {
     // GET /api/{resource}
     getAll: async (): Promise<T[]> => {
       const response = await axios.get<T[]>(API_URL);
+      return response.data;
+    },
+
+    // GET /api/{resource}/search?search=&genreId=&year=&page=&pageSize=
+    search: async (params: SearchParams): Promise<SearchResult<T>> => {
+      const response = await axios.get<SearchResult<T>>(`${API_URL}/search`, { params });
       return response.data;
     },
 

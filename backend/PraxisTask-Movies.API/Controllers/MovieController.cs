@@ -16,6 +16,25 @@ namespace PraxisTask_Movies.Controllers
         {
             return Ok(await _movieService.GetAllAsync());
         }
+        
+        [HttpGet("search")]
+        public async Task<IActionResult> Search(
+            [FromQuery] string? search,
+            [FromQuery] int? genreId,
+            [FromQuery] int? year,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 10)
+        {
+            var (items, totalCount) = await _movieService.SearchAsync(search, genreId, year, page, pageSize);
+
+            return Ok(new
+            {
+                items,
+                totalCount,
+                page,
+                pageSize
+            });
+        }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)

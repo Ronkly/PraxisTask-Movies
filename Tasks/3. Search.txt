@@ -9,11 +9,6 @@ Korisnici treba da mogu filtrirati filmove prema različitim kriterijumima:
 - Godina izdanja
 - Dostupnost (prikazati samo filmove koji su trenutno u bioskopima)
  
-Korisnici treba da mogu filtrirati filmove prema različitim kriterijumima:
-- Žanr (akcija, drama, komedija, horor itd.)
-- Godina izdanja
-- Dostupnost (prikazati samo filmove koji su trenutno u bioskopima)
- 
 3. Paginacija filmova
 Kako bi se sprečilo preopterećenje sistema kada postoji veliki broj filmova, implementiraće se paginacija.
 - Prikazivati određeni broj filmova po stranici (npr. 10 filmova po stranici).

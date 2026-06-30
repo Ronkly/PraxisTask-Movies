@@ -23,19 +23,40 @@ export interface EntityConfig<T> {
   api: CrudApi<T>;
   fields: FieldConfig<T>[];
   routePrefix: string;
+  movieApi?: typeof movieApi;
 }
 
-export function mapFormData<T>(formData: Record<string, any>, fields: FieldConfig<T>[]): T {
-  const result = { id: formData.id } as any;
-  fields.forEach(field => {
-    const value = formData[field.name];
-    if (field.type === 'number') {
-      result[field.name] = value ? Number(value) : null;
-    } else {
-      result[field.name] = value !== undefined && value !== '' ? value : null;
-    }
-  });
-  return result as T;
+export function mapFormData<T>(
+    formData: Record<string, any>, 
+    fields: FieldConfig<T>[],
+    fieldsContext?: Record<string, any[]>
+): T {
+    const result = { id: formData.id } as any;
+    
+    fields.forEach(field => {
+        const value = formData[field.name];
+        
+        if (field.type === 'number') {
+            result[field.name] = value ? Number(value) : null;
+        } else if (field.type === 'multiselect') {
+            if (Array.isArray(value)) {
+                if (fieldsContext && fieldsContext[field.name]) {
+                    result[field.name] = value.map((id: number) => {
+                        const fullObject = fieldsContext[field.name].find(item => item.id === id);
+                        return fullObject ? { ...fullObject } : { id };
+                    });
+                } else {
+                    result[field.name] = value.map((id: number) => ({ id }));
+                }
+            } else {
+                result[field.name] = [];
+            }
+        } else {
+            result[field.name] = value !== undefined && value !== '' ? value : null;
+        }
+    });
+    
+    return result as T;
 }
 
 export const directorConfig: EntityConfig<Director> = {
@@ -52,6 +73,7 @@ export const directorConfig: EntityConfig<Director> = {
 
 export const movieConfig: EntityConfig<Movie> = {
   api: movieApi as unknown as CrudApi<Movie>,
+  movieApi: movieApi,
   fields: [
     { name: 'title', label: 'Title', type: 'text', required: true },
     { name: 'description', label: 'Description', type: 'text' },
