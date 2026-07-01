@@ -38,6 +38,9 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddScoped<IGenreService, GenreService>();
 builder.Services.AddScoped<IDirectorService, DirectorService>();
 builder.Services.AddScoped<IMovieService, MovieService>();
+builder.Services.AddScoped<IHallService, HallService>();
+builder.Services.AddScoped<IScreeningService, ScreeningService>();
+builder.Services.AddScoped<IReservationService, ReservationService>();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
@@ -61,6 +64,10 @@ using (var scope = app.Services.CreateScope())
     {
         await roleManager.CreateAsync(new IdentityRole("Admin"));
     }
+    if (!await roleManager.RoleExistsAsync("Employee"))
+    {
+        await roleManager.CreateAsync(new IdentityRole("Employee"));
+    }
     if (!await roleManager.RoleExistsAsync("User"))
     {
         await roleManager.CreateAsync(new IdentityRole("User"));
@@ -73,6 +80,15 @@ using (var scope = app.Services.CreateScope())
         adminUser = new IdentityUser { UserName = adminEmail, Email = adminEmail };
         await userManager.CreateAsync(adminUser, "Admin123!");
         await userManager.AddToRoleAsync(adminUser, "Admin");
+    }
+
+    var employeeEmail = "employee@example.com";
+    var employeeUser = await userManager.FindByEmailAsync(employeeEmail);
+    if (employeeUser == null)
+    {
+        employeeUser = new IdentityUser { UserName = employeeEmail, Email = employeeEmail };
+        await userManager.CreateAsync(employeeUser, "Employee123!");
+        await userManager.AddToRoleAsync(employeeUser, "Employee");
     }
 }
 

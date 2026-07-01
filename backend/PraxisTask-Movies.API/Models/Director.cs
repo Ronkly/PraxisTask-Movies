@@ -3,7 +3,7 @@ using static System.Net.WebRequestMethods;
 
 namespace PraxisTask_Movies.Models
 {
-    public class Director
+    public class Director : IEntity
     {
         public int Id { get; set; }
         [Required(ErrorMessage = "Name is necessary")]
