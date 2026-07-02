@@ -9,14 +9,8 @@ namespace PraxisTask_Movies.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class MovieController(IMovieService _movieService, IDirectorService _directorService, IGenreService _genreService) : ControllerBase
+    public class MovieController(IMovieService _movieService, IDirectorService _directorService, IGenreService _genreService) : GenericController<Movie>(_movieService)
     {
-        [HttpGet]
-        public async Task<IActionResult> GetAll()
-        {
-            return Ok(await _movieService.GetAllAsync());
-        }
-
         [HttpGet("search")]
         public async Task<IActionResult> Search(
             [FromQuery] string? search,
@@ -34,14 +28,6 @@ namespace PraxisTask_Movies.Controllers
                 page,
                 pageSize
             });
-        }
-
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetById(int id)
-        {
-            var movie = await _movieService.GetByIdAsync(id);
-            if (movie == null) return NotFound();
-            return Ok(movie);
         }
 
         [HttpPost]
@@ -107,18 +93,6 @@ namespace PraxisTask_Movies.Controllers
                 if (!await _movieService.ExistsAsync(id)) return NotFound();
                 throw;
             }
-
-            return NoContent();
-        }
-
-        [HttpDelete("{id}")]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Delete(int id)
-        {
-            if (!await _movieService.ExistsAsync(id)) return NotFound();
-
-            var result = await _movieService.DeleteAsync(id);
-            if (!result.Success) return BadRequest();
 
             return NoContent();
         }

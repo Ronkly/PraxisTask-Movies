@@ -8,21 +8,13 @@ namespace PraxisTask_Movies.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class ScreeningController(IScreeningService _screeningService, IHallService _hallService, IMovieService _movieService) : ControllerBase
+    public class ScreeningController(IScreeningService _screeningService, IHallService _hallService, IMovieService _movieService) : GenericController<Screening>(_screeningService)
     {
         [HttpGet]
         public async Task<IActionResult> GetAvailable() => Ok(await _screeningService.GetAvailableAsync());
 
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetById(int id)
-        {
-            var screening = await _screeningService.GetByIdAsync(id);
-            if (screening == null) return NotFound();
-            return Ok(screening);
-        }
-
         [HttpPost]
-        [Authorize(Roles = "Employee")]
+        [Authorize(Roles = "Admin, Employee")]
         public async Task<IActionResult> Create([FromBody] ScreeningCreateUpdateDto dto)
         {
             if (!ModelState.IsValid) return BadRequest(ModelState);

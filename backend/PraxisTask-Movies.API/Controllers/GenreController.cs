@@ -8,56 +8,7 @@ namespace PraxisTask_Movies.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class GenreController(IGenreService _genreService) : ControllerBase
+    public class GenreController(IGenericService<Genre> _genreService) : GenericController<Genre>(_genreService)
     {
-        [HttpGet]
-        public async Task<IActionResult> GetAll()
-        {
-            return Ok(await _genreService.GetAllAsync());
-        }
-
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetById(int id)
-        {
-            var genre = await _genreService.GetByIdAsync(id);
-            return genre == null ? NotFound() : Ok(genre);
-        }
-
-        [HttpPost]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Create([FromBody] Genre genre)
-        {
-            if (!ModelState.IsValid) return BadRequest(ModelState);
-            await _genreService.AddAsync(genre);
-            return CreatedAtAction(nameof(GetById), new { id = genre.Id }, genre);
-        }
-
-        [HttpPut("{id}")]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Update(int id, [FromBody] Genre genre)
-        {
-            if (id != genre.Id) return BadRequest();
-            if (!ModelState.IsValid) return BadRequest(ModelState);
-
-            try
-            {
-                await _genreService.UpdateAsync(genre);
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!await _genreService.ExistsAsync(id)) return NotFound();
-                throw;
-            }
-            return NoContent();
-        }
-
-        [HttpDelete("{id}")]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Delete(int id)
-        {
-            var result = await _genreService.DeleteAsync(id);
-            if (!result.Success) return NotFound();
-            return NoContent();
-        }
     }
 }

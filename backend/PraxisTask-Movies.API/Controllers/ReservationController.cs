@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
+using PraxisTask_Movies.Models;
 using PraxisTask_Movies.Interfaces;
 using PraxisTask_Movies.DTOs;
 
@@ -9,7 +10,7 @@ namespace PraxisTask_Movies.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class ReservationController(IReservationService _reservationService) : ControllerBase
+    public class ReservationController(IReservationService _reservationService) : GenericController<Reservation>(_reservationService)
     {
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] ReservationCreateDto dto)

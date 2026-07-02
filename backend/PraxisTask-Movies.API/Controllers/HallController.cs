@@ -8,20 +8,9 @@ namespace PraxisTask_Movies.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class HallController(IHallService _hallService) : ControllerBase
+    public class HallController(IHallService _hallService) : GenericController<Hall>(_hallService)
     {
         private static readonly HashSet<string> AllowedTypes = new(StringComparer.OrdinalIgnoreCase) { "Standard", "3D", "IMAX" };
-
-        [HttpGet]
-        public async Task<IActionResult> GetAll() => Ok(await _hallService.GetAllAsync());
-
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetById(int id)
-        {
-            var hall = await _hallService.GetByIdAsync(id);
-            if (hall == null) return NotFound();
-            return Ok(hall);
-        }
 
         [HttpPost]
         [Authorize(Roles = "Admin")]
@@ -60,18 +49,6 @@ namespace PraxisTask_Movies.Controllers
             hall.Type = dto.Type;
 
             await _hallService.UpdateAsync(hall);
-            return NoContent();
-        }
-
-        [HttpDelete("{id}")]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Delete(int id)
-        {
-            if (!await _hallService.ExistsAsync(id)) return NotFound();
-
-            var result = await _hallService.DeleteAsync(id);
-            if (!result.Success) return BadRequest(new { error = result.Message });
-
             return NoContent();
         }
     }
