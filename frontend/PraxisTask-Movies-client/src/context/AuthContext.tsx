@@ -3,12 +3,12 @@ import type { ReactNode } from 'react';
 
 interface User {
     email: string;
-    role: 'Admin' | 'User';
+    role: 'Admin' | 'Employee' | 'User';
 }
 
 interface AuthContextType {
     user: User | null;
-    login: (email: string, role: 'Admin' | 'User') => void;
+    login: (email: string, role: 'Admin' | 'Employee' | 'User') => void;
     logout: () => void;
 }
 
@@ -20,7 +20,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return saved ? JSON.parse(saved) : null;
     });
 
-    const login = (email: string, role: 'Admin' | 'User') => {
+    const login = (email: string, role: 'Admin' | 'Employee' | 'User') => {
         const newUser: User = { email, role };
         setUser(newUser);
         localStorage.setItem('auth_user', JSON.stringify(newUser));

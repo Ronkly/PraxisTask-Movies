@@ -7,12 +7,18 @@ namespace PraxisTask_Movies.Services
     public class HallService(AppDbContext context) : GenericService<Hall>(context), IHallService
     {
         public override async Task<IEnumerable<Hall>> GetAllAsync()
-            => await _context.Hall.Include(h => h.Screenings).ToListAsync();
+            => await _context.Hall
+                .Include(h => h.Screenings)
+                .ThenInclude(s => s.Movie)
+                .ToListAsync();
 
         public override async Task<Hall?> GetByIdAsync(int? id)
         {
             if (id == null) return null;
-            return await _context.Hall.Include(h => h.Screenings).FirstOrDefaultAsync(h => h.Id == id);
+            return await _context.Hall
+                .Include(h => h.Screenings)
+                .ThenInclude(s => s.Movie)
+                .FirstOrDefaultAsync(h => h.Id == id);
         }
 
         public async Task<bool> NameExistsAsync(string name, int? excludeId = null)

@@ -8,7 +8,7 @@ namespace PraxisTask_Movies.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class GenreController(IGenericService<Genre> _genreService) : GenericController<Genre>(_genreService)
+    public class GenreController(IGenreService _genreService) : GenericController<Genre>(_genreService)
     {
     }
 }

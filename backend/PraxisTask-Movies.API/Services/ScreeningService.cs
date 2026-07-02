@@ -7,7 +7,7 @@ namespace PraxisTask_Movies.Services
 {
     public class ScreeningService(AppDbContext context) : GenericService<Screening>(context), IScreeningService
     {
-        private static readonly TimeSpan MinimumGap = TimeSpan.FromMinutes(15);
+        private const int MinimumGapMinutes = 15;
 
         public override async Task<IEnumerable<Screening>> GetAllAsync()
             => await _context.Screening.Include(s => s.Movie).Include(s => s.Hall).ToListAsync();
@@ -43,8 +43,8 @@ namespace PraxisTask_Movies.Services
             return await _context.Screening.AnyAsync(s =>
                 s.HallId == hallId &&
                 (!excludeScreeningId.HasValue || s.Id != excludeScreeningId.Value) &&
-                start < s.EndTime.Add(MinimumGap) &&
-                s.StartTime < end.Add(MinimumGap));
+                start < s.EndTime.AddMinutes(MinimumGapMinutes) &&
+                s.StartTime < end.AddMinutes(MinimumGapMinutes));
         }
     }
 }

@@ -139,6 +139,15 @@ export function ItemDetails<T extends { id?: number }>({ config, fieldsContext }
                                             >
                                                 {options?.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
                                             </select>
+                                        ) : field.type === 'select' ? (
+                                            <select
+                                                value={formData[field.name] ?? ''}
+                                                onChange={e => handleChange(field.name, e.target.value)}
+                                                required={field.required}
+                                            >
+                                                <option value="">Select an option</option>
+                                                {(options || []).map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+                                            </select>
                                         ) : (
                                             <input
                                                 type={field.type}

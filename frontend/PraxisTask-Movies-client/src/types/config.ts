@@ -1,7 +1,10 @@
-import type { Director, Genre, Movie } from './dataTypes';
+import type { Director, Genre, Movie, Hall, Screening, Reservation } from './dataTypes';
 import { genreApi } from '../api/genreApi';
 import { directorApi } from '../api/directorApi';
 import { movieApi } from '../api/movieApi';
+import { hallApi } from '../api/hallApi';
+import { screeningApi } from '../api/screeningApi';
+import { reservationApi } from '../api/reservationApi';
 
 export interface CrudApi<T> {
   create: (data: T) => Promise<any>;
@@ -14,7 +17,7 @@ export interface CrudApi<T> {
 export interface FieldConfig<T> {
   name: keyof T & string;
   label: string;
-  type: 'text' | 'number' | 'date' | 'multiselect';
+  type: 'text' | 'number' | 'date' | 'multiselect' | 'select';
   required?: boolean;
   options?: { value: any; label: string }[];
 }
@@ -36,7 +39,7 @@ export function mapFormData<T>(
     const value = formData[field.name];
 
     if (field.type === 'number') {
-      result[field.name] = value ? Number(value) : null;
+      result[field.name] = value !== undefined && value !== '' ? Number(value) : null;
     } else if (field.type === 'multiselect') {
       result[field.name] = Array.isArray(value) ? value.map(Number) : [];
     } else {
@@ -67,6 +70,7 @@ export const movieConfig: EntityConfig<Movie> = {
     { name: 'description', label: 'Description', type: 'text' },
     { name: 'releaseDate', label: 'Release Date', type: 'date' },
     { name: 'rating', label: 'Rating', type: 'number' },
+    { name: 'durationMinutes', label: 'Duration (minutes)', type: 'number', required: true },
     { name: 'directors', label: 'Directors', type: 'multiselect' },
     { name: 'genres', label: 'Genres', type: 'multiselect' }
   ],
@@ -81,3 +85,40 @@ export const genreConfig: EntityConfig<Genre> = {
   ],
   routePrefix: 'genres'
 };
+
+export const hallConfig: EntityConfig<Hall> = {
+  api: hallApi as unknown as CrudApi<Hall>,
+  fields: [
+    { name: 'name', label: 'Name', type: 'text', required: true },
+    {
+      name: 'type',
+      label: 'Type',
+      type: 'select',
+      required: true,
+      options: [
+        { value: 'Standard', label: 'Standard' },
+        { value: '3D', label: '3D' },
+        { value: 'IMAX', label: 'IMAX' }
+      ]
+    },
+    { name: 'capacity', label: 'Capacity', type: 'number', required: true }
+  ],
+  routePrefix: 'halls'
+};
+export const screeningConfig: EntityConfig<Screening> = {
+  api: screeningApi as unknown as CrudApi<Screening>,
+  fields: [
+    { name: 'movieId', label: 'Movie', type: 'number', required: true },
+    { name: 'hallId', label: 'Hall', type: 'number', required: true },
+    { name: 'startTime', label: 'Start Time', type: 'date', required: true },
+    { name: 'endTime', label: 'End Time', type: 'date', required: true },
+  ],
+  routePrefix: 'screenings'
+}
+export const reservationConfig: EntityConfig<Reservation> = {
+  api: reservationApi as unknown as CrudApi<Reservation>,
+  fields: [
+    { name: 'screeningId', label: 'Screening', type: 'number', required: true },
+  ],
+  routePrefix: 'reservations'
+}

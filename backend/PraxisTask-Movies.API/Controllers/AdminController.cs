@@ -70,6 +70,42 @@ namespace PraxisTask_Movies.Controllers
             return Ok(new { userId = user.Id, email = user.Email, roles });
         }
 
+        [HttpPost("make-employee")]
+        public async Task<IActionResult> MakeEmployee([FromBody] UserIdRequest request)
+        {
+            var user = await _userManager.FindByIdAsync(request.UserId);
+            if (user == null)
+            {
+                return NotFound(new { error = "User not found." });
+            }
+
+            if (!await _userManager.IsInRoleAsync(user, "Employee"))
+            {
+                await _userManager.AddToRoleAsync(user, "Employee");
+            }
+
+            var roles = await _userManager.GetRolesAsync(user);
+            return Ok(new { userId = user.Id, email = user.Email, roles });
+        }
+
+        [HttpPost("remove-employee")]
+        public async Task<IActionResult> RemoveEmployee([FromBody] UserIdRequest request)
+        {
+            var user = await _userManager.FindByIdAsync(request.UserId);
+            if (user == null)
+            {
+                return NotFound(new { error = "User not found." });
+            }
+
+            if (await _userManager.IsInRoleAsync(user, "Employee"))
+            {
+                await _userManager.RemoveFromRoleAsync(user, "Employee");
+            }
+
+            var roles = await _userManager.GetRolesAsync(user);
+            return Ok(new { userId = user.Id, email = user.Email, roles });
+        }
+
         [HttpPost("delete-user")]
         public async Task<IActionResult> DeleteUser([FromBody] UserIdRequest request)
         {

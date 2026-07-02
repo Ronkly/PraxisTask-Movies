@@ -12,6 +12,9 @@ namespace PraxisTask_Movies.Controllers
     [Authorize]
     public class ReservationController(IReservationService _reservationService) : GenericController<Reservation>(_reservationService)
     {
+        [NonAction]
+        public override Task<IActionResult> Create(Reservation entity) => base.Create(entity);
+
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] ReservationCreateDto dto)
         {
@@ -32,8 +35,7 @@ namespace PraxisTask_Movies.Controllers
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null) return Unauthorized();
 
-            var all = await _reservationService.GetAllAsync();
-            return Ok(all.Where(r => r.UserId == userId));
+            return Ok(await _reservationService.GetMineAsync(userId));
         }
     }
 }

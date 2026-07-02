@@ -10,6 +10,12 @@ namespace PraxisTask_Movies.Controllers
     [Route("api/[controller]")]
     public class ScreeningController(IScreeningService _screeningService, IHallService _hallService, IMovieService _movieService) : GenericController<Screening>(_screeningService)
     {
+        [NonAction]
+        public override Task<IActionResult> GetAll() => base.GetAll();
+
+        [NonAction]
+        public override Task<IActionResult> Create(Screening entity) => base.Create(entity);
+
         [HttpGet]
         public async Task<IActionResult> GetAvailable() => Ok(await _screeningService.GetAvailableAsync());
 

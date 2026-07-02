@@ -7,13 +7,36 @@ namespace PraxisTask_Movies.Services
     public class ReservationService(AppDbContext context) : GenericService<Reservation>(context), IReservationService
     {
         public override async Task<IEnumerable<Reservation>> GetAllAsync()
-            => await _context.Reservation.Include(r => r.Screening).ThenInclude(s => s.Movie).ToListAsync();
+            => await _context.Reservation
+                .Include(r => r.Screening)
+                    .ThenInclude(s => s.Movie)
+                .Include(r => r.Screening)
+                    .ThenInclude(s => s.Hall)
+                .Include(r => r.User)
+                .ToListAsync();
 
         public override async Task<Reservation?> GetByIdAsync(int? id)
         {
             if (id == null) return null;
-            return await _context.Reservation.Include(r => r.Screening).FirstOrDefaultAsync(r => r.Id == id);
+            return await _context.Reservation
+                .Include(r => r.Screening)
+                    .ThenInclude(s => s.Movie)
+                .Include(r => r.Screening)
+                    .ThenInclude(s => s.Hall)
+                .Include(r => r.User)
+                .FirstOrDefaultAsync(r => r.Id == id);
         }
+
+        public async Task<IEnumerable<Reservation>> GetMineAsync(string userId)
+            => await _context.Reservation
+                .Where(r => r.UserId == userId)
+                .Include(r => r.Screening)
+                    .ThenInclude(s => s.Movie)
+                .Include(r => r.Screening)
+                    .ThenInclude(s => s.Hall)
+                .Include(r => r.User)
+                .OrderByDescending(r => r.ReservedAt)
+                .ToListAsync();
 
         public async Task<(bool Success, string? Error)> ReserveAsync(int screeningId, string userId)
         {

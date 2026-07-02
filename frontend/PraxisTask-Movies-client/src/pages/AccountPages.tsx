@@ -15,7 +15,7 @@ export function AccountLogin() {
         setError('');
         try {
             const data = await authApi.login({ email, password });
-            login(data.email, data.role as 'Admin' | 'User');
+            login(data.email, data.role as 'Admin' | 'Employee' | 'User');
             navigate('/');
         } catch (err: any) {
             setError(err.response?.data?.errors?.[0] || "Invalid login attempt.");
@@ -105,6 +105,7 @@ export function AccountProfile() {
             <h2>Profile</h2>
             <p><strong>Email:</strong> {user.email}</p>
             <p><strong>Role:</strong> {user.role}</p>
+            <button onClick={() => navigate('/account/reservations')}>My reservations</button>
             <button onClick={handleLogout} className="btn btn-secondary">Log out</button>
         </div>
     );

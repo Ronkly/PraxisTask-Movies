@@ -12,6 +12,12 @@ namespace PraxisTask_Movies.Controllers
     {
         private static readonly HashSet<string> AllowedTypes = new(StringComparer.OrdinalIgnoreCase) { "Standard", "3D", "IMAX" };
 
+        [NonAction]
+        public override Task<IActionResult> Create(Hall entity) => base.Create(entity);
+
+        [NonAction]
+        public override Task<IActionResult> Update(int id, Hall entity) => base.Update(id, entity);
+
         [HttpPost]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create([FromBody] HallCreateUpdateDto dto)

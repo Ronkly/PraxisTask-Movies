@@ -20,6 +20,8 @@ export function Layout() {
                     <li><Link to="/movies">Movies</Link></li>
                     <li><Link to="/directors">Directors</Link></li>
                     <li><Link to="/genres">Genres</Link></li>
+                    <li><Link to="/halls">Halls</Link></li>
+                    <li><Link to="/screenings">Screenings</Link></li>
                     
                     {user?.role === 'Admin' && (
                         <li style={{marginLeft: 'auto'}}><Link to="/admin" style={{fontWeight: 'bold'}}>Admin Panel</Link></li>

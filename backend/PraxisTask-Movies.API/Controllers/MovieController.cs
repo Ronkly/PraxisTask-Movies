@@ -11,6 +11,12 @@ namespace PraxisTask_Movies.Controllers
     [Route("api/[controller]")]
     public class MovieController(IMovieService _movieService, IDirectorService _directorService, IGenreService _genreService) : GenericController<Movie>(_movieService)
     {
+        [NonAction]
+        public override Task<IActionResult> Create(Movie entity) => base.Create(entity);
+
+        [NonAction]
+        public override Task<IActionResult> Update(int id, Movie entity) => base.Update(id, entity);
+
         [HttpGet("search")]
         public async Task<IActionResult> Search(
             [FromQuery] string? search,
@@ -41,7 +47,8 @@ namespace PraxisTask_Movies.Controllers
                 Title = dto.Title,
                 Description = dto.Description,
                 ReleaseDate = dto.ReleaseDate,
-                Rating = dto.Rating
+                Rating = dto.Rating,
+                DurationMinutes = dto.DurationMinutes
             };
 
             if (dto.SelectedDirectors != null && dto.SelectedDirectors.Length > 0)
@@ -71,6 +78,7 @@ namespace PraxisTask_Movies.Controllers
             movieToUpdate.Description = dto.Description;
             movieToUpdate.ReleaseDate = dto.ReleaseDate;
             movieToUpdate.Rating = dto.Rating;
+            movieToUpdate.DurationMinutes = dto.DurationMinutes;
 
             movieToUpdate.Directors.Clear();
             if (dto.SelectedDirectors != null && dto.SelectedDirectors.Length > 0)

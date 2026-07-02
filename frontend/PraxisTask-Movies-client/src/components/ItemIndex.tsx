@@ -328,6 +328,17 @@ export function ItemIndex<T extends { id?: number }>({ config, fieldsContext }: 
                                                 <option key={opt.value} value={opt.value}>{opt.label}</option>
                                             ))}
                                         </select>
+                                    ) : field.type === 'select' ? (
+                                        <select
+                                            value={formData[field.name] || ''}
+                                            onChange={e => setFormData(prev => ({ ...prev, [field.name]: e.target.value }))}
+                                            required={field.required}
+                                        >
+                                            <option value="">Select an option</option>
+                                            {(field.options || []).map(opt => (
+                                                <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                            ))}
+                                        </select>
                                     ) : (
                                         <input
                                             type={field.type}

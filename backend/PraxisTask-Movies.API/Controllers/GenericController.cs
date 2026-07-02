@@ -11,13 +11,13 @@ namespace PraxisTask_Movies.Controllers
     public class GenericController<T>(IGenericService<T> _service) : ControllerBase where T : class, IEntity
     {
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public virtual async Task<IActionResult> GetAll()
         {
             return Ok(await _service.GetAllAsync());
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetById(int id)
+        public virtual async Task<IActionResult> GetById(int id)
         {
             var entity = await _service.GetByIdAsync(id);
             return entity == null ? NotFound() : Ok(entity);
@@ -25,7 +25,7 @@ namespace PraxisTask_Movies.Controllers
 
         [HttpPost]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Create([FromBody] T entity)
+        public virtual async Task<IActionResult> Create([FromBody] T entity)
         {
             if (!ModelState.IsValid) return BadRequest(ModelState);
             await _service.AddAsync(entity);
@@ -34,7 +34,7 @@ namespace PraxisTask_Movies.Controllers
 
         [HttpPut("{id}")]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Update(int id, [FromBody] T entity)
+        public virtual async Task<IActionResult> Update(int id, [FromBody] T entity)
         {
             if (id != entity.Id) return BadRequest();
             if (!ModelState.IsValid) return BadRequest(ModelState);
@@ -53,7 +53,7 @@ namespace PraxisTask_Movies.Controllers
 
         [HttpDelete("{id}")]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Delete(int id)
+        public virtual async Task<IActionResult> Delete(int id)
         {
             if (!await _service.ExistsAsync(id)) return NotFound();
             var result = await _service.DeleteAsync(id);

@@ -12,6 +12,8 @@ namespace PraxisTask_Movies.DTOs
         
         public float? Rating { get; set; }
 
+        public int DurationMinutes { get; set; }
+
         [JsonPropertyName("directors")]
         public int[] SelectedDirectors { get; set; } = [];
 
