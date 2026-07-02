@@ -1,0 +1,46 @@
+Zadatak: Implementacija sistema za slanje e-mail obaveštenja
+ 
+Cilj ovog zadatka je omogućiti automatsko slanje e-mail obaveštenja korisnicima u različitim situacijama unutar sistema za filmoteku. Implementacija treba da obuhvati sledeće funkcionalnosti:
+ 
+1. Podsetnici za rezervisane projekcije
+ 
+Sistem treba automatski da šalje e-mail korisnicima koji su rezervisali mesto za projekciju dan pre njenog održavanja.
+ 
+E-mail treba da sadrži:
+ 
+naziv filma,
+
+datum i vreme projekcije,
+
+salu projekcije.
+ 
+Potrebno je podesiti periodični zadatak (cron job ili background service) koji će proveravati projekcije zakazane za naredni dan i slati obaveštenja svim korisnicima koji imaju rezervaciju.
+ 
+2. Potvrde registracije
+ 
+Kada administrator odobri registraciju korisnika, sistem treba automatski da pošalje e-mail sa potvrdom.
+ 
+E-mail treba da sadrži:
+ 
+potvrdu uspešne registracije,
+
+podatke o korisničkom nalogu,
+
+osnovne informacije o korišćenju filmoteke i pravilima rezervacije projekcija.
+ 
+Potrebno je implementirati slanje e-maila nakon promene statusa korisnika iz „na čekanju” u „odobren”.
+ 
+3. Obaveštenje o otkazivanju projekcije
+ 
+Ako administrator otkaže zakazanu projekciju filma, svi korisnici koji su izvršili rezervaciju treba da dobiju e-mail obaveštenje.
+ 
+E-mail treba da sadrži:
+ 
+naziv filma,
+
+datum i vreme otkazane projekcije
+ 
+Potrebno je implementirati slanje e-maila kada administrator promeni status projekcije u „otkazana”.
+ 
+ 
+ 
