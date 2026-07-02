@@ -29,8 +29,22 @@ namespace PraxisTask_Movies.Services
 
         public override async Task<ServiceResult> DeleteAsync(int id)
         {
-            if (await HasScreeningsAsync(id))
-                return ServiceResult.Error("Cannot delete a hall that already has scheduled screenings.");
+            var activeOrFutureScreenings = await _context.Screening
+                .Where(s => s.HallId == id)
+                .AnyAsync(s => s.EndTime >= DateTime.Now);
+
+            if (activeOrFutureScreenings)
+                return ServiceResult.Error("Cannot delete a hall while it still has active or future screenings.");
+
+            var screeningsToRemove = await _context.Screening
+                .Where(s => s.HallId == id)
+                .ToListAsync();
+
+            if (screeningsToRemove.Count > 0)
+            {
+                _context.Screening.RemoveRange(screeningsToRemove);
+                await _context.SaveChangesAsync();
+            }
 
             return await base.DeleteAsync(id);
         }

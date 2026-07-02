@@ -44,6 +44,7 @@ export function ItemDetails<T extends { id?: number }>({ config, fieldsContext }
     const [formData, setFormData] = useState<Record<string, any>>({});
     const [isEditModalOpen, setEditModalOpen] = useState(false);
     const [isDeleteModalOpen, setDeleteModalOpen] = useState(false);
+    const [deleteError, setDeleteError] = useState('');
 
     useEffect(() => {
         const loadData = async () => {
@@ -76,9 +77,14 @@ export function ItemDetails<T extends { id?: number }>({ config, fieldsContext }
     };
 
     const handleDelete = async () => {
-        await config.api.delete(Number(id));
-        setDeleteModalOpen(false);
-        navigate(-1);
+        setDeleteError('');
+        try {
+            await config.api.delete(Number(id));
+            setDeleteModalOpen(false);
+            navigate(-1);
+        } catch (error: any) {
+            setDeleteError(error?.response?.data?.error || 'Failed to delete item.');
+        }
     };
 
     const handleChange = (name: string, value: any) => {
@@ -165,6 +171,7 @@ export function ItemDetails<T extends { id?: number }>({ config, fieldsContext }
 
                     <Modal isOpen={isDeleteModalOpen} onClose={() => setDeleteModalOpen(false)} title="Delete Item">
                         <p>Are you sure you want to delete this item?</p>
+                        {deleteError && <p style={{ color: 'red' }}>{deleteError}</p>}
                         <div className="btn-group">
                             <button className="btn btn-danger" onClick={handleDelete}>Delete</button>
                             <button className="btn btn-secondary" onClick={() => setDeleteModalOpen(false)}>Cancel</button>

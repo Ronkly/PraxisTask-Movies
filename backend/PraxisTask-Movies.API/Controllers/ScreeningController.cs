@@ -25,6 +25,9 @@ namespace PraxisTask_Movies.Controllers
         {
             if (!ModelState.IsValid) return BadRequest(ModelState);
 
+            if (dto.StartTime.Date < DateTime.Now.Date)
+                return BadRequest(new { error = "Screening cannot start before today." });
+
             if (dto.EndTime <= dto.StartTime)
                 return BadRequest(new { error = "End time must be after start time." });
 

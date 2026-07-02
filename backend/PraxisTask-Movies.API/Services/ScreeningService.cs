@@ -24,7 +24,7 @@ namespace PraxisTask_Movies.Services
                 .Include(s => s.Movie)
                 .Include(s => s.Hall)
                 .Where(s => s.AvailableSeats > 0)
-                .OrderBy(s => s.StartTime)
+                .OrderByDescending(s => s.StartTime)
                 .Select(s => new ScreeningDto
                 {
                     Id = s.Id,

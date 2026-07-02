@@ -57,7 +57,7 @@ namespace PraxisTask_Movies.Controllers
         {
             if (!await _service.ExistsAsync(id)) return NotFound();
             var result = await _service.DeleteAsync(id);
-            if (!result.Success) return NotFound();
+            if (!result.Success) return BadRequest(new { error = result.Message });
             return NoContent();
         }
     }
