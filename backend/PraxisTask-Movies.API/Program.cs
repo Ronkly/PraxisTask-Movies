@@ -41,6 +41,7 @@ builder.Services.AddScoped<IMovieService, MovieService>();
 builder.Services.AddScoped<IHallService, HallService>();
 builder.Services.AddScoped<IScreeningService, ScreeningService>();
 builder.Services.AddScoped<IReservationService, ReservationService>();
+builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
@@ -53,6 +54,7 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
 
 // Seed Admin User
 using (var scope = app.Services.CreateScope())
@@ -118,5 +120,12 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+// https://sudi.dev/how-to-send-an-email-with-aspnet-core-minimal-api-and-mailkit
+app.MapPost("/email", (EmailDto request, IEmailService emailService) =>
+{
+    emailService.SendEmailAsync(request);
+    return Results.Ok();
+});
 
 app.Run();
